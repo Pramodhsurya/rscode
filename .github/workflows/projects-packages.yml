@@ -72,7 +72,11 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           save-rust-cache: false
-      - run: cargo build --release -p app --locked
+      # Zig 0.17.1 crashes when it fetches packages in a cold build; the setup action fills its cache on the other systems.
+      - name: Zig packages
+        run: ZIG_GLOBAL_CACHE_DIR=$(cygpath -u "$LOCALAPPDATA")/zig port/tools/build/fetch-ghostty-zig-packages
+      # Once more after a crash of Zig: what cargo built stays.
+      - run: cargo build --release -p app --locked || cargo build --release -p app --locked
         working-directory: native
       - run: bun port/tools/windows/package-windows
       - name: Start the package
