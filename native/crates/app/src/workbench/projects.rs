@@ -299,13 +299,13 @@ impl Workbench {
         self.commands.register("workbench.action.projects.addProject", |workbench, args, window, cx| {
             // A folder argument is added without the dialog.
             if let Some(path) = args.first().and_then(|path| path.as_str()).map(PathBuf::from) {
-                workbench.add_projects(vec![path], window, cx);
+                workbench.add_projects(vec![path], true, window, cx);
                 return Outcome::done();
             }
             let picked = workbench.pick_to_open(Pick::Folder, cx);
             cx.spawn_in(window, async move |workbench, cx| {
                 let Ok(paths) = picked.await else { return };
-                let _ = workbench.update_in(cx, |workbench, window, cx| workbench.add_projects(paths, window, cx));
+                let _ = workbench.update_in(cx, |workbench, window, cx| workbench.add_projects(paths, true, window, cx));
             })
             .detach();
             Outcome::done()
@@ -320,8 +320,8 @@ impl Workbench {
         }
     }
 
-    /// Adds the folders as projects of this window and shows the first one.
-    pub(super) fn add_projects(&mut self, paths: Vec<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
+    /// Adds the folders as projects of this window and, with `show`, shows the first one.
+    pub(super) fn add_projects(&mut self, paths: Vec<PathBuf>, show: bool, window: &mut Window, cx: &mut Context<Self>) {
         if paths.is_empty() {
             return;
         }
@@ -340,14 +340,15 @@ impl Workbench {
                 let index = add(handle.window_id(), shown.clone(), place, cx);
                 first.get_or_insert(index);
             }
-            if let Some(index) = first {
+            if let Some(index) = first.filter(|_| show) {
                 show_or_notify(handle, index, cx);
             }
             let _ = handle.update(cx, |_, window, _| window.refresh());
         });
     }
 
-    /// `add_projects` of what an import found open, with the files each project opens first.
+    /// `add_projects` of what an import found open, with the files each project opens first. The window
+    /// stays on its project: the import still asks there which publishers to trust and says what it did.
     pub(super) fn import_projects(&mut self, projects: Vec<crate::settings_import::OpenProject>, window: &mut Window, cx: &mut Context<Self>) {
         {
             let mut storage = self.shared_storage.lock().unwrap();
@@ -355,7 +356,7 @@ impl Workbench {
                 storage.set(&format!("{EDITORS_KEY}{}", project.path.display()), json!(project.files).to_string());
             }
         }
-        self.add_projects(projects.into_iter().map(|project| project.path).collect(), window, cx);
+        self.add_projects(projects.into_iter().map(|project| project.path).collect(), false, window, cx);
     }
 
     pub(super) fn show_project(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {

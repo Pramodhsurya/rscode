@@ -95,6 +95,15 @@ fn the_window_title_follows_window_title_and_its_separator(cx: &mut TestAppConte
     set(&workbench, cx, "window.title", json!("${dirty}${activeEditorShort}${separator}${appName}"));
     set(&workbench, cx, "window.titleSeparator", json!(" | "));
     assert_eq!(title(cx), format!("{name} | RSCode"));
+
+    // `activeEditorState` is the tooltip of the file's decoration.
+    set(&workbench, cx, "window.title", json!("${activeEditorShort}${separator}${activeEditorState}"));
+    assert_eq!(title(cx), name);
+    workbench.update(cx, |workbench, _| {
+        let data = crate::decorations::DecorationData { weight: 10, bubble: false, tooltip: Some("Modified".into()), letter: None, color: None };
+        workbench.decorations.borrow_mut().set(crate::decorations::MARKERS_PROVIDER, &file.to_string_lossy(), Some(data));
+    });
+    assert_eq!(title(cx), format!("{name} | Modified"));
     std::fs::remove_file(&file).unwrap();
 }
 

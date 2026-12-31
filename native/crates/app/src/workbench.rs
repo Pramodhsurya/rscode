@@ -546,6 +546,8 @@ pub struct Workbench {
     pub editor_focus: FocusHandle,
     /// Another project of the window is shown (projects.rs).
     parked: bool,
+    /// The press being handled started on a tab's close or unpin action, so it does not open the tab.
+    tab_action_pressed: bool,
     /// The height of the Projects section over the side bar's view in this frame.
     projects_height: f32,
     /// multiDiffEditorFileList.ts: the multi diff editor's changed files list.
@@ -1042,6 +1044,7 @@ impl Workbench {
             editor_focus: cx.focus_handle().tab_stop(true),
             parked: false,
             projects_height: 0.,
+            tab_action_pressed: false,
             multi_diff_file_list_focus: cx.focus_handle(),
             editor_tab_focus: cx.focus_handle().tab_stop(true),
             unicode_banner_focus: cx.focus_handle(),

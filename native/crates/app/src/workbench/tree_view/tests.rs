@@ -694,3 +694,26 @@ fn a_dragged_row_out_of_view_still_drops(cx: &mut TestAppContext) {
     let [("$handleDrop", args)] = dropped.as_slice() else { panic!("{dropped:?}") };
     assert_eq!((&args[3], &args[7]), (&json!("r102"), &json!(["r0"])));
 }
+
+/// treeView.ts `renderElement`: an item with a `resourceUri` shows the file's decoration, a folder's for its files.
+#[gpui::test]
+fn a_resource_item_shows_its_file_decoration(cx: &mut TestAppContext) {
+    let resource = |handle: &str, state: u64, path: &str| {
+        let mut item = item(handle, None, state);
+        item["resourceUri"] = json!({ "$mid": 1, "scheme": "file", "path": path });
+        item
+    };
+    let roots = [(Value::Null, json!([[0, resource("file", 0, "/decorated/sub/a.txt"), resource("folder", 1, "/decorated/sub"), resource("plain", 0, "/decorated/b.txt"), item("none", None, 0)]]))];
+    let (workbench, cx, _receiver) = shown_tree("decorated", json!({}), &roots, false, cx);
+    let badges = |cx: &mut VisualTestContext| ["file", "folder", "plain", "none"].map(|handle| cx.debug_bounds(Box::leak(format!("tree-badge-{handle}").into_boxed_str())).is_some());
+    assert_eq!(badges(cx), [false; 4]);
+
+    workbench.update(cx, |workbench, cx| {
+        let data = crate::decorations::DecorationData { weight: 10, bubble: true, tooltip: Some("Modified".into()), letter: Some("M".into()), color: None };
+        workbench.decorations.borrow_mut().set(crate::decorations::MARKERS_PROVIDER, "/decorated/sub/a.txt", Some(data));
+        cx.notify();
+    });
+    draw(cx);
+    assert_eq!(badges(cx), [true, true, false, false]);
+
+}

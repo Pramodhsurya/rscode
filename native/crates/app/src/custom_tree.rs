@@ -71,6 +71,15 @@ impl TreeItem {
         }
     }
 
+    /// treeView.ts `getFileKind`: whether the resource is a folder, by the `file` and `folder` icons, else the item can expand.
+    pub fn is_folder(&self) -> bool {
+        match self.theme_icon() {
+            Some("file") => false,
+            Some("folder") => true,
+            _ => matches!(self.dto["collapsibleState"].as_u64(), Some(1 | 2)),
+        }
+    }
+
     pub fn theme_icon(&self) -> Option<&str> {
         self.dto["themeIcon"]["id"].as_str()
     }

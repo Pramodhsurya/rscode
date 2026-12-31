@@ -193,7 +193,9 @@ fn an_imported_project_opens_its_files_when_it_is_first_shown(cx: &mut TestAppCo
         workbench.import_projects(vec![project("b"), project("c")], window, cx);
     });
     vcx.run_until_parked();
-    assert_eq!(rows(handle, cx), listed(&[("a", false), ("b", true), ("c", false)]));
+    // The import asks about extension publishers in this project after the list grew, so it stays shown.
+    assert_eq!(rows(handle, cx), listed(&[("a", true), ("b", false), ("c", false)]));
+    show_row(handle, 1, cx);
     let open = |cx: &mut TestAppContext| shown(handle, cx).read_with(cx, |workbench, _| workbench.editors.active().map(|editor| editor.document().path.clone()));
     assert_eq!(open(cx), Some(dir.join("b/b.txt")));
     show_row(handle, 2, cx);

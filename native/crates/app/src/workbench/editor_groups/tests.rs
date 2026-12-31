@@ -1820,3 +1820,28 @@ fn a_press_on_a_native_panel_activates_its_group(cx: &mut TestAppContext) {
     assert_eq!(workbench.read_with(cx, |workbench, _| workbench.editors.id), group);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+/// multiEditorTabsControl.ts `registerTabListeners`: a tab opens on the press, not the release; a press on its close
+/// action does not open it.
+#[gpui::test]
+fn a_tab_opens_on_the_press_and_not_from_its_close_action(cx: &mut TestAppContext) {
+    use gpui::{Modifiers, MouseButton};
+    let (dir, workbench, cx) = workbench_with("tab-press", &["a.txt", "b.txt"], cx);
+    cx.update(|window, cx| drop(window.draw(cx)));
+    let active = |cx: &mut gpui::VisualTestContext| workbench.read_with(cx, |workbench, _| workbench.editors.active().unwrap().document().path.file_name().unwrap().to_string_lossy().into_owned());
+    assert_eq!(active(cx), "b.txt");
+    let close = cx.debug_bounds("tab-action-0").unwrap().center();
+    cx.simulate_mouse_move(close, None, Modifiers::none());
+    cx.simulate_mouse_down(close, MouseButton::Left, Modifiers::none());
+    assert_eq!(active(cx), "b.txt", "the press on the close action");
+    let away = cx.debug_bounds("editor-view-lines").unwrap().center();
+    cx.simulate_mouse_move(away, MouseButton::Left, Modifiers::none());
+    cx.simulate_mouse_up(away, MouseButton::Left, Modifiers::none());
+
+    let tab = cx.debug_bounds("tab-name-0").unwrap().center();
+    cx.simulate_mouse_down(tab, MouseButton::Left, Modifiers::none());
+    assert_eq!(active(cx), "a.txt", "before the release");
+    cx.simulate_mouse_up(tab, MouseButton::Left, Modifiers::none());
+    assert_eq!(active(cx), "a.txt");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

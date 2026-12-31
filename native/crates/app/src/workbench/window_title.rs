@@ -98,8 +98,8 @@ impl Workbench {
         })
     }
 
-    /// A variable of `getWindowTitle` the port can supply. `folderLocation`, `remoteName`, `focusedView`,
-    /// `activeEditorState` and the variables views register stay empty.
+    /// A variable of `getWindowTitle` the port can supply. `folderLocation`, `remoteName`, `focusedView` and
+    /// the variables views register stay empty.
     pub(super) fn window_title_variable(&self, name: &str) -> Option<String> {
         let workspace = self.workspace();
         let editor = self.title_editor();
@@ -115,6 +115,8 @@ impl Workbench {
                 None => active_editor_short()?,
             },
             "activeEditorLanguageId" => self.editors.active().filter(|editor| editor.document().scheme != super::webview_panels::WEBVIEW_PANEL_SCHEME)?.document().language_id.clone(),
+            // decorationsService.ts `getDecoration`: such as "Modified" or "1 problem in this file".
+            "activeEditorState" => self.file_decoration(&self.title_file()?, false)?.tooltip?,
             "activeFolderShort" => self.title_file()?.parent()?.file_name()?.to_string_lossy().into_owned(),
             "activeFolderMedium" => path_label(self.title_file()?.parent()?, workspace),
             "activeFolderLong" => path_label(self.title_file()?.parent()?, None),
