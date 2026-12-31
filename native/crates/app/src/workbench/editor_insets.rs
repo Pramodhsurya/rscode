@@ -28,7 +28,7 @@ pub(super) struct EditorInset {
     /// Created when the zone first shows; kept while hidden, as the zone's DOM node keeps its iframe.
     pub(super) webview: Option<Webview>,
     /// Holds the webview and clips it to the part of the zone inside the editor, as the editor clips the iframe.
-    clip: Option<Retained<ClipView>>,
+    pub(super) clip: Option<Retained<ClipView>>,
     /// Set by `update_editor_insets` for this frame: the zone shows, at least partly, in its group's editor.
     shown: bool,
 }

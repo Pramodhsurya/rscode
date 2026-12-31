@@ -148,16 +148,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "Sửa nhanh không còn khả dụng vì chẩn đoán đã thay đổi."
 		},
+		"rscode/workbench/projects": {
+			"add": "Thêm dự án",
+			"addCommand": "Thêm dự án...",
+			"empty": "Cửa sổ trống",
+			"next": "Hiển thị dự án tiếp theo",
+			"openElsewhere": "Thư mục này đã được mở trong một cửa sổ khác.",
+			"previous": "Hiển thị dự án trước đó",
+			"title": "Dự án",
+			"unavailable": "Thư mục dự án không khả dụng."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Nhập từ VS Code (Stable hoặc Insiders), Cursor hoặc VSCodium...",
 			"copyFailed": "{0} Sao chép từ {1} không thành công: {2}",
 			"done": "Đã nhập từ {0}: {1} cài đặt, {2} phím tắt, {3} tệp đoạn mã, {4} mục trạng thái giao diện, {5} mục mở gần đây; đang cài đặt {6} tiện ích mở rộng từ Open VSX, nếu không có thì từ thư mục tiện ích mở rộng của {0}.",
 			"import": "Nhập",
+			"neverAsk": "Không hỏi lại",
 			"noSource": "Không tìm thấy dữ liệu người dùng của VS Code (Stable hoặc Insiders), Cursor hoặc VSCodium.",
 			"notInstalled": "Các tiện ích mở rộng từ {0} chưa được cài đặt:\n{1}",
 			"notNow": "Không phải bây giờ",
 			"nothing": "{0} không có gì để nhập.",
-			"offer": "Nhập cài đặt, phím tắt, đoạn mã và tiện ích mở rộng từ VS Code (Stable hoặc Insiders), Cursor hoặc VSCodium?",
+			"offer": "Nhập các thư mục đang mở, cài đặt, phím tắt và tiện ích mở rộng từ {0}?",
+			"openProjects": "Thư mục đang mở, được thêm làm dự án",
 			"recentlyOpened": "Mở gần đây",
 			"selectContents": "Chọn nội dung cần nhập vào hồ sơ hiện tại",
 			"selectSource": "Chọn trình soạn thảo để nhập từ đó",

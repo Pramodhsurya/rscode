@@ -457,6 +457,8 @@ pub(crate) struct WindowRequest {
     /// The title bar style of a window that loads again (`load_in_window`): the frame it was created with, though
     /// `window.titleBarStyle` changed meanwhile (title_bar_style.rs).
     pub native_title_bar: Option<bool>,
+    /// The projects of a restored window (workbench/projects.rs) and the index of the one it opens on.
+    pub projects: (Vec<windows_state::WindowState>, usize),
 }
 
 /// windowsMainService.ts `open`: focus the window with files after opening the other workspaces.
@@ -601,7 +603,8 @@ fn a_dock_click_before_the_app_finished_launching_opens_no_window(cx: &mut gpui:
 
 /// windowsMainService.ts `openInBrowserWindow`: a window with its own settings, storage, trust, extension host and
 /// workbench, as each reference window has.
-pub(crate) fn open_window(request: WindowRequest, cx: &mut App) -> anyhow::Result<gpui::WindowHandle<Workbench>> {
+pub(crate) fn open_window(mut request: WindowRequest, cx: &mut App) -> anyhow::Result<gpui::WindowHandle<Workbench>> {
+    let (projects, active_project) = std::mem::take(&mut request.projects);
     let (prepared, ui) = prepare_window(request, cx)?;
     let (mut options, minimized, simple_full_screen) = window_options(&prepared, ui, cx);
     // windowImpl.ts `setFullScreen`: restore the window first so GPUI does not open a native full-screen Space.
@@ -625,6 +628,7 @@ pub(crate) fn open_window(request: WindowRequest, cx: &mut App) -> anyhow::Resul
             workbench
         })
     })?;
+    workbench::projects::restore(window.into(), projects, active_project, cx);
     if minimized {
         window.update(cx, |_, window, _| window.minimize_window())?;
     }
@@ -696,7 +700,7 @@ struct PreparedWindow {
 /// settings, trust and theme; the request goes into the recently opened. With the size, place and mode of a restored
 /// window.
 fn prepare_window(request: WindowRequest, cx: &mut App) -> anyhow::Result<(PreparedWindow, Option<windows_state::UiState>)> {
-    let WindowRequest { workspace, files, development, host_debug, open_url, screenshot, screenshot_keys, screenshot_input, export_default_keybindings, backup_folder, ui, profile: cli_profile, no_recent_entry, native_title_bar } = request;
+    let WindowRequest { workspace, files, development, host_debug, open_url, screenshot, screenshot_keys, screenshot_input, export_default_keybindings, backup_folder, ui, profile: cli_profile, no_recent_entry, native_title_bar, projects: _ } = request;
     let app = cx.global::<AppState>();
     let (args, runtime, user_data, app_root, builtins, shared_storage) = (app.args.clone(), app.runtime, app.user_data.clone(), app.app_root.clone(), app.builtins.clone(), app.shared_storage.clone());
     let flag_value = |flag: &str| args.iter().position(|arg| arg == flag).and_then(|i| args.get(i + 1)).cloned();
@@ -1297,7 +1301,7 @@ fn reuse_startup_backup(user_data: &Path, startup: &mut WindowRequest, restored:
 /// (`resolveOpenable`), with its empty window backup folder and its state.
 fn restored_request(window: windows_state::WindowState) -> WindowRequest {
     let workspace = window.workspace.map(Workspace::open).or_else(|| window.folder.map(Workspace::open_uri));
-    WindowRequest { workspace, backup_folder: window.backup_path, ui: window.ui, ..WindowRequest::default() }
+    WindowRequest { workspace, backup_folder: window.backup_path, ui: window.ui, projects: (window.projects, window.active_project), ..WindowRequest::default() }
 }
 
 #[test]

@@ -83,18 +83,22 @@ impl Workbench {
         });
     }
 
+    pub(super) fn is_shutting_down(&self) -> bool {
+        self.lifecycle.shutting_down
+    }
+
     /// The window's close button asks the lifecycle first, as Electron's `close` event does in windowImpl.ts.
     pub fn watch_window_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         cx.set_global(LastClosedWindow(None));
-        let workbench = cx.entity().downgrade();
         window.on_window_should_close(cx, move |window, cx| {
-            let _ = workbench.update(cx, |workbench, cx| {
-                if workbench.lifecycle.window_closed {
-                    return;
+            // The project the window shows now answers for all of them (projects.rs).
+            let Some(Some(workbench)) = window.root::<Workbench>() else { return true };
+            workbench.update(cx, |workbench, cx| {
+                if !workbench.lifecycle.window_closed {
+                    workbench.close_window(window, cx);
                 }
-                workbench.close_window(window, cx);
             });
-            workbench.upgrade().is_none_or(|workbench| workbench.read(cx).lifecycle.window_closed)
+            workbench.read(cx).lifecycle.window_closed
         });
     }
 
@@ -107,11 +111,18 @@ impl Workbench {
                 // The app can quit from the Dock with no workbench left to save its state.
                 save_windows_state(cx);
             }
-            workbench.lifecycle.window_closed = true;
-            workbench.delete_wait_markers();
-            workbench.remove_auxiliary_windows(cx);
+            workbench.end_with_window(cx);
+            for parked in super::projects::parked_in(window.window_handle().window_id(), cx) {
+                parked.update(cx, |workbench, cx| workbench.end_with_window(cx));
+            }
             window.remove_window();
         });
+    }
+
+    fn end_with_window(&mut self, cx: &mut Context<Self>) {
+        self.lifecycle.window_closed = true;
+        self.delete_wait_markers();
+        self.remove_auxiliary_windows(cx);
     }
 
     /// `lifecycleService.shutdown`: the `onBeforeShutdown` vetoes, then `then` unless one vetoed.
@@ -121,10 +132,24 @@ impl Workbench {
             if veto.await == Ok(false) {
                 let Ok(drain) = workbench.update(cx, |workbench, cx| workbench.drain_extension_locks(cx)) else { return };
                 drain.await;
+                // The window's other projects end with it, but stay on a reload or another folder in this one.
+                let parked = match reason {
+                    ShutdownReason::Close | ShutdownReason::Quit => cx.update(|window, cx| super::projects::parked_in(window.window_handle().window_id(), cx)).unwrap_or_default(),
+                    ShutdownReason::Reload | ShutdownReason::Load => Vec::new(),
+                };
+                for parked in &parked {
+                    parked.update(cx, |workbench, cx| workbench.drain_extension_locks(cx)).await;
+                }
                 let _ = workbench.update_in(cx, |workbench, window, cx| {
                     workbench.will_save_state();
                     let window_count = cx.windows().into_iter().filter(|handle| handle.downcast::<Workbench>().is_some()).count();
                     workbench.persist_terminal_state_on_shutdown(reason, window_count);
+                    for parked in &parked {
+                        parked.update(cx, |workbench, _| {
+                            workbench.will_save_state();
+                            workbench.persist_terminal_state_on_shutdown(reason, window_count);
+                        });
+                    }
                     then(workbench, window, cx)
                 });
             }
@@ -153,7 +178,20 @@ impl Workbench {
         self.lifecycle.shutting_down = true;
         let keyboard = window.modifiers().modified();
         cx.spawn_in(window, async move |workbench, cx| {
-            let veto = before_shutdown(&workbench, reason, keyboard, cx).await;
+            let mut veto = before_shutdown(&workbench, reason, keyboard, cx).await;
+            // The window's other projects can each veto its end too.
+            if !veto && matches!(reason, ShutdownReason::Close | ShutdownReason::Quit) {
+                let parked = cx.update(|window, cx| match window.root::<Workbench>() {
+                    Some(Some(root)) if root.entity_id() == workbench.entity_id() => super::projects::parked_in(window.window_handle().window_id(), cx),
+                    _ => Vec::new(),
+                });
+                for parked in parked.unwrap_or_default() {
+                    if Box::pin(before_shutdown(&parked.downgrade(), reason, keyboard, cx)).await {
+                        veto = true;
+                        break;
+                    }
+                }
+            }
             let _ = workbench.update(cx, |workbench, _| workbench.lifecycle.shutting_down = false);
             let _ = sender.send(veto);
         })
@@ -163,7 +201,8 @@ impl Workbench {
 
     /// `toWindowState`.
     fn window_state(&self, window: &Window, cx: &App) -> WindowState {
-        WindowState::of(self.workspace(), self.lifecycle.backups.home.clone(), Some(windows_state::ui_state(window, cx)))
+        let (projects, active_project) = self.project_states(window, cx);
+        WindowState { projects, active_project, ..WindowState::of(self.workspace(), self.lifecycle.backups.home.clone(), Some(windows_state::ui_state(window, cx))) }
     }
 
     /// `showSaveConfirm`: Save (Save All for more than one), Don't Save, Cancel; Don't Save without a dialog while
@@ -224,13 +263,18 @@ pub(super) async fn quit_all_windows(cx: &mut AsyncWindowContext) -> bool {
         }
     }
     // Only after every veto has cleared, drain all hosts in parallel before removing their windows.
-    let drains = windows.into_iter().filter_map(|handle| handle.update(cx, |workbench, _, cx| workbench.drain_extension_locks(cx)).ok()).collect::<Vec<_>>();
+    let mut drains = windows.into_iter().filter_map(|handle| handle.update(cx, |workbench, _, cx| workbench.drain_extension_locks(cx)).ok()).collect::<Vec<_>>();
+    let parked = AsyncApp::update(cx, |cx| super::projects::parked(cx));
+    drains.extend(parked.iter().map(|parked| parked.update(cx, |workbench, cx| workbench.drain_extension_locks(cx))));
     futures::future::join_all(drains).await;
     // An app update, not `cx.update`: a window update checks this window out, and `handle.update` of it fails.
     AsyncApp::update(cx, |cx| {
         save_windows_state(cx);
         for handle in cx.windows().into_iter().filter_map(|handle| handle.downcast::<Workbench>()) {
             let _ = handle.update(cx, |workbench, _, _| workbench.delete_wait_markers());
+        }
+        for parked in parked {
+            parked.update(cx, |workbench, _| workbench.delete_wait_markers());
         }
         cx.quit();
     });
@@ -287,7 +331,9 @@ fn save_windows_state(cx: &mut App) {
 
 /// The `onBeforeShutdown` participants in order; true when one vetoes.
 async fn before_shutdown(workbench: &WeakEntity<Workbench>, reason: ShutdownReason, keyboard: bool, cx: &mut AsyncWindowContext) -> bool {
-    if reason == ShutdownReason::Close && !confirm_before_close(workbench, keyboard, cx).await {
+    // One question for the window, from the project it shows.
+    let parked = workbench.read_with(cx, |workbench, _| workbench.parked).unwrap_or(false);
+    if reason == ShutdownReason::Close && !parked && !confirm_before_close(workbench, keyboard, cx).await {
         return true;
     }
     if super::workspace_editing::save_untitled_before_shutdown(workbench, reason, cx).await {

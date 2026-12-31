@@ -47,7 +47,7 @@ pub struct ExtensionEditor {
     changelog: Markdown,
     has_local_changelog: bool,
     /// The webview of the shown markdown tab and the tab it shows.
-    webview: Option<(Tab, Webview)>,
+    pub(super) webview: Option<(Tab, Webview)>,
     /// The selected feature of the Features tab.
     feature: usize,
     /// The feature table's row under the mouse (`tr:not(:first-child):hover`).

@@ -33,6 +33,7 @@ mod debug_console;
 mod debug_memory;
 mod problems_quick_fix;
 mod problems_table;
+pub(crate) mod projects;
 pub(crate) mod modal_editor_group;
 mod problems_view;
 mod refactor_preview;
@@ -543,6 +544,8 @@ pub struct Workbench {
     /// it has the `Readonly` capability.
     pub(crate) file_system_providers: HashMap<String, bool>,
     pub editor_focus: FocusHandle,
+    /// Another project of the window is shown (projects.rs).
+    parked: bool,
     /// multiDiffEditorFileList.ts: the multi diff editor's changed files list.
     multi_diff_file_list_focus: FocusHandle,
     /// multiEditorTabsControl.ts: the active group's active tab, the only tab with `tabIndex = 0`.
@@ -1035,6 +1038,7 @@ impl Workbench {
             urls: url_handler::Urls::default(),
             file_system_providers: HashMap::new(),
             editor_focus: cx.focus_handle().tab_stop(true),
+            parked: false,
             multi_diff_file_list_focus: cx.focus_handle(),
             editor_tab_focus: cx.focus_handle().tab_stop(true),
             unicode_banner_focus: cx.focus_handle(),
@@ -1300,6 +1304,7 @@ impl Workbench {
         workbench.register_user_data_profile_commands();
         workbench.register_profiles_editor_commands();
         workbench.register_settings_import_commands();
+        workbench.register_project_commands();
         workbench.register_workspace_trust_commands();
         workbench.register_workspace_trust_editor_commands();
         workbench.register_appearance_customization_commands();

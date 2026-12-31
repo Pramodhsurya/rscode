@@ -43,6 +43,11 @@ impl Render for RelaunchSplash {
 /// them on a load only and keeps them on a reload (the dot only with hot exit); clearing both always keeps them equal
 /// to the new workbench's cache, which `sync_window_title` compares against. `activate` brings it to the front.
 pub(crate) fn replace_workbench(handle: AnyWindowHandle, activate: bool, cx: &mut App, build: impl FnOnce(&mut Window, &mut Context<Workbench>) -> Workbench) -> anyhow::Result<()> {
+    show_workbench(handle, activate, cx, |window, cx| _ = window.replace_root(cx, build))
+}
+
+/// `replace_workbench` with a workbench `set_root` makes the window's root.
+pub(super) fn show_workbench(handle: AnyWindowHandle, activate: bool, cx: &mut App, set_root: impl FnOnce(&mut Window, &mut App)) -> anyhow::Result<()> {
     handle.update(cx, |_, window, cx| {
         window.blur(cx);
         #[cfg(target_os = "macos")]
@@ -50,7 +55,7 @@ pub(crate) fn replace_workbench(handle: AnyWindowHandle, activate: bool, cx: &mu
             ns_window.setDocumentEdited(false);
             ns_window.setRepresentedFilename(&NSString::from_str(""));
         }
-        window.replace_root(cx, build);
+        set_root(window, cx);
         if activate {
             window.activate_window();
         }
@@ -432,6 +437,13 @@ pub(crate) fn start_open_window(args: Vec<String>, cwd: PathBuf, from_dock: bool
     }
     let Some(files) = files else { return };
     let file_to_check = files.open.first().map(|file| file.path.as_path()).or(files.diff.first().map(PathBuf::as_path)).or(files.merge.first().map(PathBuf::as_path));
+    // A project its window does not show holds the file when its folder is nearer than the shown windows' folders.
+    if let Some(file) = file_to_check.filter(|_| !files_in_new_window)
+        && let Some((handle, index, depth)) = super::projects::hidden_on_file(file, cx)
+        && folder_depth(find_window_on_file(file, cx), file, cx).is_none_or(|shown| depth > shown)
+    {
+        return super::projects::open_in(handle, index, files, cx);
+    }
     let window_on_file = file_to_check.and_then(|file| find_window_on_file(file, cx));
     match window_on_file.or(last_active).filter(|_| !files_in_new_window) {
         Some(handle) => drop(handle.update(cx, |workbench, window, cx| {
@@ -465,6 +477,13 @@ fn find_window_on_file(file: &Path, cx: &App) -> Option<WindowHandle<Workbench>>
     folder_window.map(|(handle, _)| handle)
 }
 
+/// The length of the path of the window's folder nearest above `file`.
+fn folder_depth(handle: Option<WindowHandle<Workbench>>, file: &Path, cx: &App) -> Option<usize> {
+    let file = PathBuf::from(file.to_string_lossy().to_lowercase());
+    let folders = &handle?.read(cx).ok()?.workspace()?.folders;
+    folders.iter().filter_map(|folder| folder.local_path()).filter(|folder| file.starts_with(folder.to_string_lossy().to_lowercase())).map(|folder| folder.as_os_str().len()).max()
+}
+
 /// windowsMainService.ts `open` with `forceNewWindow`: a folder or `.code-workspace` file opens as a new window's
 /// workspace unless a window has it open already (that one comes to the front), any other path as an empty window's
 /// file, nothing as an empty window. Opened after the caller's update.
@@ -486,6 +505,10 @@ pub(super) fn open_window_request(openable: Option<Openable>, mut request: Windo
     }
     cx.defer(move |cx| {
         let location = request.workspace.as_ref().and_then(|workspace| workspace.file.clone().or_else(|| workspace.folders[0].local_path().map(|path| path.to_path_buf())));
+        // A project its window does not show is shown there, as the window that has the folder open comes to the front.
+        if let Some((handle, index)) = location.as_deref().and_then(|location| super::projects::hidden_on(location, cx)) {
+            return super::projects::open_in(handle, index, request.files, cx);
+        }
         let existing = location.and_then(|location| window_on(&location, None, cx));
         match existing {
             Some(handle) => drop(handle.update(cx, |workbench, window, cx| {
@@ -637,4 +660,4 @@ fn set_always_on_top(window: &Window, on_top: bool) {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

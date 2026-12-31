@@ -2653,8 +2653,21 @@ impl App {
         f: impl FnOnce(&mut Window, &mut App) -> R,
     ) -> Option<R> {
         let window_id = *self.current_window_by_entity.get(&entity_id)?;
-        self.update_window_id(window_id, |_, window, cx| f(window, cx))
-            .ok()
+        self.update_window_id(window_id, |_, window, cx| {
+            // RSCode: an entity behind the window's root does not take the focus from it.
+            let focused = window
+                .background_entities
+                .contains(&entity_id)
+                .then(|| window.focused(cx));
+            let result = f(window, cx);
+            match focused {
+                Some(Some(handle)) => window.focus(&handle, cx),
+                Some(None) => window.blur(cx),
+                None => {}
+            }
+            result
+        })
+        .ok()
     }
 
     fn ensure_window(&mut self, entity_id: EntityId, window: WindowId) {

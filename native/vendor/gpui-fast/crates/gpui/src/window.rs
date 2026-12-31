@@ -1663,6 +1663,8 @@ pub struct Window {
     pub(crate) activation_observers: SingleSubscriberSet<AnyObserver>,
     pub(crate) focus: Option<FocusId>,
     focus_enabled: bool,
+    /// RSCode: entities kept alive while another root is shown (`set_background_entity`).
+    pub(crate) background_entities: FxHashSet<EntityId>,
     /// Incremented every time focus moves. Used to invalidate a
     /// pending keyboard activation state when focus changes.
     pub(crate) focus_generation: u64,
@@ -2883,6 +2885,7 @@ impl Window {
             activation_observers: SingleSubscriberSet::new(),
             focus: None,
             focus_enabled: true,
+            background_entities: Default::default(),
             focus_generation: 0,
             pending_input: None,
             pending_modifier: ModifierState::default(),
@@ -3100,6 +3103,25 @@ impl Window {
         self.root = Some(view.clone().into());
         self.refresh();
         view
+    }
+
+    /// Marks an entity as kept alive behind the window's root: its updates in this window (`App::with_window`) leave the
+    /// window's focus where it was.
+    pub fn set_background_entity(&mut self, entity: EntityId, background: bool) {
+        if background {
+            self.background_entities.insert(entity);
+        } else {
+            self.background_entities.remove(&entity);
+        }
+    }
+
+    /// Makes an entity that already exists the root of the window, such as one that was its root before.
+    pub fn set_root<E>(&mut self, view: Entity<E>)
+    where
+        E: 'static + Render,
+    {
+        self.root = Some(view.into());
+        self.refresh();
     }
 
     /// Returns the root entity of the window, if it has one.

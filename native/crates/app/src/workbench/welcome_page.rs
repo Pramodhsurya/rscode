@@ -64,15 +64,15 @@ pub struct WelcomePage {
     focus: Option<FocusHandle>,
     /// The editor area the page laid out in last, for gettingStarted.ts `layout` (the `*-constrained` classes).
     size: Rc<Cell<Size<Pixels>>>,
-    media: Option<MediaWebview>,
+    pub(super) media: Option<MediaWebview>,
     events: Option<UnboundedSender<WebviewEvent>>,
 }
 
 /// The step media webview and what it shows.
-struct MediaWebview {
+pub(super) struct MediaWebview {
     step: String,
     theme: String,
-    webview: Webview,
+    pub(super) webview: Webview,
     /// The `checked-on` expressions of a markdown media and the ones last posted as holding.
     checked_on: Vec<String>,
     enabled: Option<Vec<String>>,

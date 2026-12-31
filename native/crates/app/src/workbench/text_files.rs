@@ -531,12 +531,8 @@ impl Workbench {
 
     /// Runs `run` with the workbench's window, for work a caller without one must do there.
     pub(super) fn in_window(&self, cx: &mut Context<Self>, run: impl FnOnce(&mut Workbench, &mut Window, &mut Context<Workbench>) + 'static) {
-        cx.spawn(async move |_, cx| {
-            let window = cx.update(|cx| cx.windows().into_iter().find_map(|window| window.downcast::<Workbench>()));
-            if let Some(window) = window {
-                let _ = window.update(cx, |workbench, window, cx| run(workbench, window, cx));
-            }
-        })
+        // Its own window, which may show another project now.
+        cx.spawn(async move |workbench, cx| _ = workbench.update_in(cx, run))
         .detach();
     }
 

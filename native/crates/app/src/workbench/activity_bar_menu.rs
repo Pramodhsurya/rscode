@@ -771,22 +771,25 @@ impl Workbench {
 /// same file takes the written value and draws its bars again.
 pub(super) fn follow_profile_storage_write(storage: &Arc<Mutex<Storage>>, key: &'static str, value: String, cx: &mut App) {
     let Some(path) = storage.lock().unwrap().path().map(Path::to_path_buf) else { return };
+    let storage = storage.clone();
+    let follow = move |workbench: &mut Workbench, cx: &mut Context<Workbench>| {
+        if Arc::ptr_eq(&workbench.profile_storage, &storage) {
+            return;
+        }
+        let mut other = workbench.profile_storage.lock().unwrap();
+        if other.path() == Some(path.as_path()) {
+            other.take_written(key, value.clone());
+            drop(other);
+            if key == super::menu_hide::HIDDEN_COMMANDS_KEY {
+                workbench.load_hidden_commands();
+            }
+            cx.notify();
+        }
+    };
     for handle in cx.windows().into_iter().filter_map(|handle| handle.downcast::<Workbench>()) {
-        let _ = handle.update(cx, |workbench, _, cx| {
-            if Arc::ptr_eq(&workbench.profile_storage, storage) {
-                return;
-            }
-            let mut other = workbench.profile_storage.lock().unwrap();
-            if other.path() == Some(path.as_path()) {
-                other.take_written(key, value.clone());
-                drop(other);
-                if key == super::menu_hide::HIDDEN_COMMANDS_KEY {
-                    workbench.load_hidden_commands();
-                }
-                cx.notify();
-            }
-        });
+        let _ = handle.update(cx, |workbench, _, cx| follow(workbench, cx));
     }
+    super::projects::update_parked(cx, move |workbench, _, cx| follow(workbench, cx));
 }
 
 #[cfg(test)]

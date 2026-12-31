@@ -177,3 +177,43 @@ fn reads_the_recently_opened_from_the_shared_storage_else_the_global_one() {
     assert_eq!(read(&source).recently_opened, [json!({ "folderUri": "file:///a" }), json!({ "fileUri": "file:///a/b.rs" })]);
     std::fs::remove_dir_all(&home).unwrap();
 }
+
+/// VSCodium with Projects: the open windows, the projects each window keeps, and the files open in their editors.
+#[test]
+fn reads_the_open_windows_and_their_projects_with_the_open_files() {
+    let home = std::env::temp_dir().join(format!("rscode-import-projects-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&home);
+    let user = home.join("support/VSCodium/User");
+    std::fs::create_dir_all(user.join("globalStorage")).unwrap();
+    for folder in ["a", "b"] {
+        std::fs::create_dir_all(home.join(folder)).unwrap();
+        for file in ["one.txt", "two.txt"] {
+            std::fs::write(home.join(folder).join(file), "").unwrap();
+        }
+    }
+    let uri = |path: &Path| crate::uri::Uri::file(&path.to_string_lossy()).to_string(false);
+    let backup = "/backups/1";
+    let state = json!({
+        "windowsState": { "openedWindows": [], "lastActiveWindow": { "folder": uri(&home.join("a")), "backupPath": backup } },
+        format!("projects:{backup}"): [home.join("b"), home.join("gone"), home.join("a")],
+        "projects:/backups/closed": [home.join("support")],
+    });
+    std::fs::write(user.join("globalStorage/storage.json"), state.to_string()).unwrap();
+    let storage = user.join("workspaceStorage/1");
+    std::fs::create_dir_all(&storage).unwrap();
+    std::fs::write(storage.join("workspace.json"), json!({ "folder": uri(&home.join("b")) }).to_string()).unwrap();
+    let editor = |name: &str| json!({ "id": "workbench.editors.files.fileEditorInput", "value": json!({ "resourceJSON": { "scheme": "file", "path": home.join("b").join(name).to_string_lossy().replace('\\', "/") } }).to_string() });
+    let group = json!({ "type": "leaf", "data": { "id": 3, "editors": [editor("two.txt"), editor("missing.txt"), { "id": "workbench.editors.webviewInput", "value": "{}" }, editor("one.txt")], "mru": [0, 3] } });
+    let part = json!({ "editorpart.state": { "activeGroup": 3, "serializedGrid": { "root": { "type": "branch", "data": [group] } } } });
+    let mut database = storage::Storage::open(&storage.join("state.vscdb"));
+    database.set("memento/workbench.parts.editor", part.to_string());
+    storage::flush_all();
+    let import = read(&sources_in(&home, &home.join("support")).remove(0));
+    drop(database);
+    std::fs::remove_dir_all(&home).unwrap();
+
+    assert_eq!(import.open_projects, [
+        OpenProject { path: home.join("a"), files: vec![] },
+        OpenProject { path: home.join("b"), files: vec![home.join("b/one.txt"), home.join("b/two.txt")] },
+    ]);
+}

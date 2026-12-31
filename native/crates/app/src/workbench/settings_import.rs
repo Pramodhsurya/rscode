@@ -13,7 +13,7 @@ use crate::notifications::Severity;
 use crate::quick_input::{Entry, Item, Kind, QuickInput};
 use crate::settings_import::{self, Import, Source, Target};
 
-/// Profile storage: the first-run offer was shown.
+/// Application storage: something was imported, or the user does not want to be asked.
 const OFFERED_KEY: &str = "settingsImport.offered";
 
 impl Workbench {
@@ -24,24 +24,38 @@ impl Workbench {
         });
     }
 
-    /// The first start with the default user data and no settings of its own offers the import once; a portable
-    /// app keeps to its own data folder, so it is not offered there.
+    /// Each start with the default user data offers the import until something was imported or the user chose not to be
+    /// asked; a portable app keeps to its own data folder, so it is not offered there. The first window asks, not each
+    /// window and project.
     pub(crate) fn offer_settings_import(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let default_user_data = crate::argv::user_data_dir(&std::env::args().skip(1).collect::<Vec<_>>()).is_none() && crate::portable::data().is_none();
-        let settings_file = self.settings.lock().unwrap().user_files().settings.clone();
-        let offered = self.application_storage.lock().unwrap().get(OFFERED_KEY).is_some();
-        if !default_user_data || offered || settings_file.exists() || self.skip_dialogs || import_sources().is_empty() {
+        static ASKED: std::sync::Once = std::sync::Once::new();
+        let offered = ASKED.is_completed() || self.application_storage.lock().unwrap().get(OFFERED_KEY).is_some();
+        if !default_user_data || offered || self.skip_dialogs || import_sources().is_empty() {
             return;
         }
-        self.application_storage.lock().unwrap().set(OFFERED_KEY, "true".into());
-        let reply = self.prompt_notification(Severity::Info, crate::nls::localize_args("rscode/workbench/settingsImport#offer", "Import settings, keyboard shortcuts, snippets and extensions from VS Code (Stable or Insiders), Cursor or VSCodium?", &[]), &[&crate::nls::localize_args("rscode/workbench/settingsImport#import", "Import", &[]), &crate::nls::localize_args("rscode/workbench/settingsImport#notNow", "Not Now", &[])]);
+        ASKED.call_once(|| ());
+        let names = import_sources().iter().map(|source| source.name).collect::<Vec<_>>().join(", ");
+        let message = crate::nls::localize_args("rscode/workbench/settingsImport#offer", "Import your open folders, settings, keyboard shortcuts and extensions from {0}?", &[&names]);
+        let reply = self.prompt_notification(Severity::Info, message, &[
+            &crate::nls::localize_args("rscode/workbench/settingsImport#import", "Import", &[]),
+            &crate::nls::localize_args("rscode/workbench/settingsImport#notNow", "Not Now", &[]),
+            &crate::nls::localize_args("rscode/workbench/settingsImport#neverAsk", "Don't Ask Again", &[]),
+        ]);
         cx.spawn_in(window, async move |workbench, cx| {
             let Ok(Ok(Value::Number(choice))) = reply.await else { return };
-            if choice.as_u64() == Some(0) {
-                let _ = workbench.update_in(cx, |workbench, window, cx| workbench.pick_settings_import_source(window, cx));
-            }
+            let _ = match choice.as_u64() {
+                Some(0) => workbench.update_in(cx, |workbench, window, cx| workbench.pick_settings_import_source(window, cx)),
+                Some(2) => workbench.update(cx, |workbench, _| workbench.settings_import_done()),
+                _ => Ok(()),
+            };
         })
         .detach();
+    }
+
+    /// The next start does not offer the import.
+    fn settings_import_done(&mut self) {
+        self.application_storage.lock().unwrap().set(OFFERED_KEY, "true".into());
     }
 
     fn pick_settings_import_source(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -91,6 +105,7 @@ impl Workbench {
             (crate::nls::localize_key(Some("vs/workbench/services/userDataProfile/browser/extensionsResource#extensions"), "Extensions").into_owned(), import.extensions.len()),
             (crate::nls::localize_key(Some("vs/workbench/services/userDataProfile/browser/globalStateResource#globalState"), "UI State").into_owned(), import.ui_state.len()),
             (crate::nls::localize_args("rscode/workbench/settingsImport#recentlyOpened", "Recently Opened", &[]), import.recently_opened.len()),
+            (crate::nls::localize_args("rscode/workbench/settingsImport#openProjects", "Open Folders, Added as Projects", &[]), import.open_projects.len()),
         ];
         let mut input = QuickInput::new(0, Kind::QuickPick);
         input.title = Some(crate::nls::localize_args("rscode/workbench/settingsImport#title", "Import from {0}", &[source.name]));
@@ -120,6 +135,7 @@ impl Workbench {
                 disabled_extensions: if chosen.contains(&3) { import.disabled_extensions } else { Vec::new() },
                 ui_state: if chosen.contains(&4) { import.ui_state } else { Default::default() },
                 recently_opened: if chosen.contains(&5) { import.recently_opened } else { Vec::new() },
+                open_projects: if chosen.contains(&6) { import.open_projects } else { Vec::new() },
             };
             let _ = workbench.update_in(cx, |workbench, window, cx| workbench.write_settings_import(&source, import, window, cx));
         })
@@ -136,7 +152,9 @@ impl Workbench {
             Ok(written) => written,
             Err(error) => return self.notify_error(error),
         };
+        self.settings_import_done();
         self.reload_changed_settings_files(cx);
+        self.import_projects(import.open_projects, window, cx);
         crate::profile_template::store_user_state(&mut self.profile_storage.lock().unwrap(), &import.ui_state);
         let recently_opened = import.recently_opened.len();
         if recently_opened > 0 {

@@ -66,6 +66,15 @@ pub struct Import {
     pub ui_state: Map<String, Value>,
     /// The `history.recentlyOpenedPathsList` entries: folders, workspaces and files.
     pub recently_opened: Vec<Value>,
+    /// The folders and workspaces of its open windows and, from VSCodium with Projects, of their projects.
+    pub open_projects: Vec<OpenProject>,
+}
+
+/// A folder or `.code-workspace` file that is open there, with the files open in its editors, the active one last.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OpenProject {
+    pub path: PathBuf,
+    pub files: Vec<PathBuf>,
 }
 
 /// Setting prefixes of removed features.
@@ -147,7 +156,84 @@ pub fn read(source: &Source) -> Import {
     }
     import.ui_state = ui_state(&source.user_dir.join("globalStorage/state.vscdb"));
     import.recently_opened = recently_opened(source);
+    import.open_projects = open_projects(source);
     import
+}
+
+/// The windows of `windowsState` in storage.json, which an editor writes while it runs and as it quits, each followed by
+/// the projects VSCodium with Projects keeps for it (`projects:<backup path>`). Remote windows are left out.
+fn open_projects(source: &Source) -> Vec<OpenProject> {
+    let Some(state) = parse(&source.user_dir.join("globalStorage/storage.json")) else { return Vec::new() };
+    let windows = state["windowsState"]["openedWindows"].as_array().into_iter().flatten().chain(Some(&state["windowsState"]["lastActiveWindow"]));
+    let mut paths: Vec<PathBuf> = Vec::new();
+    for window in windows {
+        let own = window["folder"].as_str().or_else(|| window["workspaceIdentifier"]["configURIPath"].as_str()).and_then(file_path);
+        let projects = window["backupPath"].as_str().map(|backup| &state[format!("projects:{backup}")]).and_then(Value::as_array);
+        let projects = projects.into_iter().flatten().filter_map(Value::as_str).map(PathBuf::from);
+        for path in own.into_iter().chain(projects) {
+            if path.exists() && !paths.contains(&path) {
+                paths.push(path);
+            }
+        }
+    }
+    let storages = workspace_storages(source);
+    paths.into_iter().map(|path| OpenProject { files: storages.get(&path).map(|database| open_files(database)).unwrap_or_default(), path }).collect()
+}
+
+fn file_path(uri: &str) -> Option<PathBuf> {
+    let uri = crate::uri::Uri::parse(uri).ok().filter(|uri| uri.scheme == "file" && uri.authority.is_empty())?;
+    Some(PathBuf::from(uri.fs_path()))
+}
+
+/// The workspace database of each folder and workspace file, the one written last when it has several.
+fn workspace_storages(source: &Source) -> std::collections::HashMap<PathBuf, PathBuf> {
+    let mut storages: std::collections::HashMap<PathBuf, (std::time::SystemTime, PathBuf)> = Default::default();
+    for entry in std::fs::read_dir(source.user_dir.join("workspaceStorage")).into_iter().flatten().flatten() {
+        let Some(workspace) = parse(&entry.path().join("workspace.json")) else { continue };
+        let Some(path) = workspace["folder"].as_str().or_else(|| workspace["workspace"].as_str()).and_then(file_path) else { continue };
+        let database = entry.path().join("state.vscdb");
+        let Ok(written) = database.metadata().and_then(|metadata| metadata.modified()) else { continue };
+        if storages.get(&path).is_none_or(|(other, _)| written > *other) {
+            storages.insert(path, (written, database));
+        }
+    }
+    storages.into_iter().map(|(path, (_, database))| (path, database)).collect()
+}
+
+/// The files in the editor area `memento/workbench.parts.editor` stores (editorPart.ts `saveState`, editorGroupModel.ts
+/// `serialize`), once each in the order of the groups and tabs, with the active one last so that it opens on top.
+fn open_files(database: &Path) -> Vec<PathBuf> {
+    let state = storage::read_item(database, "memento/workbench.parts.editor").and_then(|state| serde_json::from_str::<Value>(&state).ok()).unwrap_or_default();
+    let part = &state["editorpart.state"];
+    let mut files = Vec::new();
+    let mut active = None;
+    let mut nodes = vec![&part["serializedGrid"]["root"]];
+    while let Some(node) = nodes.pop() {
+        if let Some(children) = node["data"].as_array() {
+            nodes.extend(children.iter().rev());
+            continue;
+        }
+        let group = &node["data"];
+        for (index, editor) in group["editors"].as_array().into_iter().flatten().enumerate() {
+            let input = editor["value"].as_str().filter(|_| editor["id"] == "workbench.editors.files.fileEditorInput").and_then(|input| serde_json::from_str::<Value>(input).ok());
+            let Some(resource) = input.map(|input| input["resourceJSON"].clone()).filter(|resource| resource["scheme"] == "file" && resource["path"].is_string()) else { continue };
+            let path = PathBuf::from(crate::uri::json_fs_path(&resource));
+            if !path.is_file() {
+                continue;
+            }
+            if group["id"] == part["activeGroup"] && group["mru"][0].as_u64() == Some(index as u64) {
+                active = Some(path.clone());
+            }
+            if !files.contains(&path) {
+                files.push(path);
+            }
+        }
+    }
+    if let Some(active) = active {
+        files.retain(|file| *file != active);
+        files.push(active);
+    }
+    files
 }
 
 /// The recently opened list of the source's shared storage, else of its global storage, where editors on an older

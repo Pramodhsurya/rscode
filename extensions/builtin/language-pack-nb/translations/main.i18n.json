@@ -146,16 +146,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "Hurtigløsningen er ikke lenger tilgjengelig fordi diagnostikken er endret."
 		},
+		"rscode/workbench/projects": {
+			"add": "Legg til prosjekt",
+			"addCommand": "Legg til prosjekt...",
+			"empty": "Tomt vindu",
+			"next": "Vis neste prosjekt",
+			"openElsewhere": "Denne mappen er allerede åpen i et annet vindu.",
+			"previous": "Vis forrige prosjekt",
+			"title": "Prosjekter",
+			"unavailable": "Prosjektmappen er ikke tilgjengelig."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importer fra VS Code (Stable eller Insiders), Cursor eller VSCodium...",
 			"copyFailed": "{0} Kopiering fra {1} mislyktes: {2}",
 			"done": "Importert fra {0}: {1} innstillinger, {2} hurtigtaster, {3} kodesnuttfiler, {4} oppføringer for grensesnittilstand, {5} nylig åpnede oppføringer; installerer {6} utvidelser fra Open VSX, ellers fra utvidelsesmappen til {0}.",
 			"import": "Importer",
+			"neverAsk": "Ikke spør igjen",
 			"noSource": "Fant ingen brukerdata fra VS Code (Stable eller Insiders), Cursor eller VSCodium.",
 			"notInstalled": "Utvidelser fra {0} som ikke ble installert:\n{1}",
 			"notNow": "Ikke nå",
 			"nothing": "{0} har ingenting å importere.",
-			"offer": "Vil du importere innstillinger, hurtigtaster, kodesnutter og utvidelser fra VS Code (Stable eller Insiders), Cursor eller VSCodium?",
+			"offer": "Vil du importere åpne mapper, innstillinger, hurtigtaster og utvidelser fra {0}?",
+			"openProjects": "Åpne mapper, lagt til som prosjekter",
 			"recentlyOpened": "Nylig åpnet",
 			"selectContents": "Velg hva som skal importeres til gjeldende profil",
 			"selectSource": "Velg redigeringsprogrammet du vil importere fra",

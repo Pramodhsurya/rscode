@@ -91,15 +91,15 @@ fn render_app_icons() {
         println!("cargo::rerun-if-changed={}", icon.display());
         for rendition in ["Default", "Dark"] {
             let png = Path::new(&out).join(format!("{name}-{rendition}.png"));
-            let rendered = std::process::Command::new(&ictool)
-                .arg(&icon)
-                .args(["--export-image", "--platform", "macOS", "--rendition", rendition, "--width", "412", "--height", "412", "--scale", "1", "--output-file"])
-                .arg(&png)
-                .stdout(std::process::Stdio::null())
-                .status()
-                .expect("ictool runs (Xcode 26 or later)");
+            let render = |args: &[&str]| {
+                let output = std::process::Command::new(&ictool).arg(&icon).args(args).arg(&png).output().expect("ictool runs (Xcode 26 or later)");
+                output.status.success() && png.exists()
+            };
+            // Icon Composer 1.0, in Xcode 26.0, has only `--export-preview`.
+            let rendered = render(&["--export-image", "--platform", "macOS", "--rendition", rendition, "--width", "412", "--height", "412", "--scale", "1", "--output-file"])
+                || render(&["--export-preview", "macOS", rendition, "412", "412", "1"]);
             let padded = std::process::Command::new("sips").args(["-p", "512", "512"]).arg(&png).stdout(std::process::Stdio::null()).status().unwrap();
-            assert!(rendered.success() && padded.success(), "rendering {} ({rendition}) failed", icon.display());
+            assert!(rendered && padded.success(), "rendering {} ({rendition}) failed", icon.display());
         }
     }
 }

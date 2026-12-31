@@ -63,7 +63,7 @@ GPUI comes from gpui-fast, a Zed GPUI fork with Retained Mode (a frame redraws o
 `app/src` has two levels, and the split is the main rule of the crate.
 
 - Models: the files directly in `app/src`, and `app/src/editor`, `app/src/terminal` and the other folders beside them. A model is plain data with functions: `app/src/explorer.rs::FileTree`, `app/src/editor.rs::TextModel`, `app/src/terminal.rs::TerminalInstance`, `app/src/scm.rs`, `app/src/keybindings.rs::Resolver`. Most models do not import GPUI. Their tests are plain `#[test]` functions, usually upstream's cases.
-- The workbench: `app/src/workbench.rs` and `app/src/workbench`. `app/src/workbench.rs::Workbench` is one GPUI entity per window. It owns every model of the window as a field. The files in `app/src/workbench` are `impl Workbench` blocks: one file per part, view or contribution, with the drawing, the input handling and the commands of that feature.
+- The workbench: `app/src/workbench.rs` and `app/src/workbench`. `app/src/workbench.rs::Workbench` is one GPUI entity per window, or one per project in a window with several (`app/src/workbench/projects.rs`): the window draws one of them, and the others stay alive behind it. It owns every model of the window as a field. The files in `app/src/workbench` are `impl Workbench` blocks: one file per part, view or contribution, with the drawing, the input handling and the commands of that feature.
 
 Upstream's `src/vs` layout maps onto this as follows:
 

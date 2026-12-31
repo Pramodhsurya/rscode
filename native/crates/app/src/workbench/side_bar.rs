@@ -75,6 +75,7 @@ impl Workbench {
             .flex()
             .flex_col()
             .bg(self.color("sideBar.background"))
+            .child(self.projects_section(window, cx))
             .when(compact == Some(false), |content| content.child(self.compact_activity_bar(false, cx)))
             .child(self.side_bar_view(window, cx))
             .when(compact == Some(true), |content| content.child(self.compact_activity_bar(true, cx)));

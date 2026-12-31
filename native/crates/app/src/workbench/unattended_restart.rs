@@ -433,6 +433,14 @@ impl UnattendedRestart {
                     blockers.push(("window.fullScreenSameDisplay", None));
                 }
                 enabled &= workbench.setting("update.restartWhenIdle") == true;
+                // The projects the window does not show run on, with their terminals and unsaved files.
+                for parked in super::projects::parked_in(window.window_handle().window_id(), cx) {
+                    parked.update(cx, |workbench, _| {
+                        let mut readiness = workbench.can_restart_unattended();
+                        blockers.extend(readiness.blockers.into_iter().map(|id| (id, readiness.details.remove(id))));
+                        blockers.extend(window_blockers(workbench).into_iter().map(|id| (id, None)));
+                    });
+                }
             });
         }
         let update = match crate::update::service(cx).read(cx).state() {

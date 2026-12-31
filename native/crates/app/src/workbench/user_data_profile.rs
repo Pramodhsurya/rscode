@@ -191,9 +191,10 @@ impl Workbench {
         self.menus.extend(profile_menus(&profiles, &current));
         let palette = std::mem::take(&mut self.quick_access.menu)
             .into_iter()
-            .filter(|item| !item.id.starts_with("workbench.action.openProfile.") && item.id != IMPORT_SETTINGS_COMMAND)
+            .filter(|item| !item.id.starts_with("workbench.action.openProfile.") && item.id != IMPORT_SETTINGS_COMMAND && !item.id.starts_with(super::projects::COMMAND_PREFIX))
             .chain(open_profile_palette_items(&profiles))
             .chain([import_settings_palette_item()])
+            .chain(super::projects::palette_items())
             .collect();
         self.set_command_palette_menu(palette);
         cx.notify();
@@ -415,6 +416,7 @@ fn did_change_profiles(cx: &mut App) {
     for handle in cx.windows().into_iter().filter_map(|handle| handle.downcast::<Workbench>()) {
         let _ = handle.update(cx, |workbench, window, cx| workbench.on_did_change_profiles(window, cx));
     }
+    super::projects::update_parked(cx, |workbench, window, cx| workbench.on_did_change_profiles(window, cx));
 }
 
 /// `registerNewWindowAction`'s id; upstream's `name.replace('/\s+/', '_')` replaces a literal string, so the name

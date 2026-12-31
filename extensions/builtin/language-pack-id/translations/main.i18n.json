@@ -148,16 +148,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "Perbaikan cepat tidak lagi tersedia karena diagnostik telah berubah."
 		},
+		"rscode/workbench/projects": {
+			"add": "Tambah Proyek",
+			"addCommand": "Tambah Proyek...",
+			"empty": "Jendela Kosong",
+			"next": "Tampilkan Proyek Berikutnya",
+			"openElsewhere": "Folder ini sudah terbuka di jendela lain.",
+			"previous": "Tampilkan Proyek Sebelumnya",
+			"title": "Proyek",
+			"unavailable": "Folder proyek tidak tersedia."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Impor dari VS Code (Stable atau Insiders), Cursor atau VSCodium...",
 			"copyFailed": "{0} Gagal menyalinnya dari {1}: {2}",
 			"done": "Diimpor dari {0}: {1} pengaturan, {2} pintasan papan ketik, {3} file snippet, {4} entri status UI, {5} entri yang baru dibuka; menginstal {6} ekstensi dari Open VSX, atau jika tidak ada, dari folder ekstensi {0}.",
 			"import": "Impor",
+			"neverAsk": "Jangan Tanya Lagi",
 			"noSource": "Tidak ditemukan data pengguna VS Code (Stable atau Insiders), Cursor atau VSCodium.",
 			"notInstalled": "Ekstensi dari {0} yang tidak terinstal:\n{1}",
 			"notNow": "Jangan Sekarang",
 			"nothing": "{0} tidak memiliki apa pun untuk diimpor.",
-			"offer": "Impor pengaturan, pintasan papan ketik, snippet, dan ekstensi dari VS Code (Stable atau Insiders), Cursor atau VSCodium?",
+			"offer": "Impor folder yang terbuka, pengaturan, pintasan papan ketik, dan ekstensi dari {0}?",
+			"openProjects": "Folder Terbuka, Ditambahkan sebagai Proyek",
 			"recentlyOpened": "Baru Dibuka",
 			"selectContents": "Pilih yang akan diimpor ke profil saat ini",
 			"selectSource": "Pilih editor asal impor",

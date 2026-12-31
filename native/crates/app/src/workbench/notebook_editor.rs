@@ -94,7 +94,7 @@ const THEME_VARIABLES: [(&str, &str); 50] = [
 
 /// The notebook editor views by their tab's model id.
 pub struct NotebookViews {
-    views: HashMap<u32, NotebookView>,
+    pub(super) views: HashMap<u32, NotebookView>,
     pub(super) status_bars: super::notebook_status_bar::CellStatusBars,
     /// The cell list of the active notebook editor (notebookCellList.ts), focused when no cell editor is.
     pub(super) list_focus: FocusHandle,
@@ -235,9 +235,9 @@ fn cell_path_into(uri: &Value, buffer: &mut String) -> bool {
 
 /// One notebook editor's list and its back layer webview.
 #[derive(Default)]
-struct NotebookView {
+pub(super) struct NotebookView {
     scroll_top: f32,
-    webview: Option<BackLayer>,
+    pub(super) webview: Option<BackLayer>,
     /// The list's bounds as last laid out, in window coordinates.
     bounds: Rc<std::cell::Cell<Bounds<Pixels>>>,
     /// Markup cells in edit mode, by handle.
@@ -261,9 +261,9 @@ struct NotebookView {
 }
 
 /// backLayerWebView.ts: the webview, what it was sent and what it measured.
-struct BackLayer {
+pub(super) struct BackLayer {
     webview: Webview,
-    clip: Retained<ClipView>,
+    pub(super) clip: Retained<ClipView>,
     /// The preloads posted `initialized`.
     initialized: bool,
     /// Output heights by output id and preview heights by cell handle, from `dimension` messages.

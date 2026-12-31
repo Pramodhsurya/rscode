@@ -141,16 +141,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "Rychlá oprava už není k dispozici, protože se změnila diagnostika."
 		},
+		"rscode/workbench/projects": {
+			"add": "Přidat projekt",
+			"addCommand": "Přidat projekt...",
+			"empty": "Prázdné okno",
+			"next": "Zobrazit další projekt",
+			"openElsewhere": "Tato složka je už otevřená v jiném okně.",
+			"previous": "Zobrazit předchozí projekt",
+			"title": "Projekty",
+			"unavailable": "Složka projektu není k dispozici."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importovat z VS Code (Stable nebo Insiders), Cursor nebo VSCodium...",
 			"copyFailed": "{0} Kopírování z {1} selhalo: {2}",
 			"done": "Importováno z {0}: nastavení: {1}, klávesové zkratky: {2}, soubory fragmentů kódu: {3}, položky stavu uživatelského rozhraní: {4}, naposledy otevřené položky: {5}; instalují se rozšíření ({6}) z Open VSX, jinak ze složky rozšíření {0}.",
 			"import": "Importovat",
+			"neverAsk": "Příště už se neptat",
 			"noSource": "Nenašla se žádná uživatelská data VS Code (Stable nebo Insiders), Cursor ani VSCodium.",
 			"notInstalled": "Rozšíření z {0}, která se nenainstalovala:\n{1}",
 			"notNow": "Teď ne",
 			"nothing": "{0} nemá nic k importu.",
-			"offer": "Importovat nastavení, klávesové zkratky, fragmenty kódu a rozšíření z VS Code (Stable nebo Insiders), Cursor nebo VSCodium?",
+			"offer": "Importovat otevřené složky, nastavení, klávesové zkratky a rozšíření z {0}?",
+			"openProjects": "Otevřené složky, přidané jako projekty",
 			"recentlyOpened": "Naposledy otevřené",
 			"selectContents": "Vyberte, co se má importovat do aktuálního profilu",
 			"selectSource": "Vyberte editor, ze kterého se má importovat",
@@ -453,16 +465,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "Die schnelle Korrektur ist nicht mehr verfügbar, da sich die Diagnose geändert hat."
 		},
+		"rscode/workbench/projects": {
+			"add": "Projekt hinzufügen",
+			"addCommand": "Projekt hinzufügen...",
+			"empty": "Leeres Fenster",
+			"next": "Nächstes Projekt anzeigen",
+			"openElsewhere": "Dieser Ordner ist bereits in einem anderen Fenster geöffnet.",
+			"previous": "Vorheriges Projekt anzeigen",
+			"title": "Projekte",
+			"unavailable": "Der Projektordner ist nicht verfügbar."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Aus VS Code (Stable oder Insiders), Cursor oder VSCodium importieren...",
 			"copyFailed": "{0} Fehler beim Kopieren aus {1}: {2}",
 			"done": "Aus {0} importiert: {1} Einstellungen, {2} Tastenkombinationen, {3} Codeausschnittdateien, {4} Einträge zum UI-Zustand, {5} zuletzt geöffnete Einträge; {6} Erweiterungen werden aus Open VSX oder andernfalls aus dem Erweiterungsordner von {0} installiert.",
 			"import": "Importieren",
+			"neverAsk": "Nicht mehr fragen",
 			"noSource": "Es wurden keine Benutzerdaten von VS Code (Stable oder Insiders), Cursor oder VSCodium gefunden.",
 			"notInstalled": "Erweiterungen aus {0}, die nicht installiert wurden:\n{1}",
 			"notNow": "Nicht jetzt",
 			"nothing": "{0} enthält nichts zum Importieren.",
-			"offer": "Einstellungen, Tastenkombinationen, Codeausschnitte und Erweiterungen aus VS Code (Stable oder Insiders), Cursor oder VSCodium importieren?",
+			"offer": "Geöffnete Ordner, Einstellungen, Tastenkombinationen und Erweiterungen aus {0} importieren?",
+			"openProjects": "Geöffnete Ordner, als Projekte hinzugefügt",
 			"recentlyOpened": "Zuletzt geöffnet",
 			"selectContents": "Auswählen, was in das aktuelle Profil importiert werden soll",
 			"selectSource": "Editor auswählen, aus dem importiert werden soll",
@@ -765,16 +789,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "La corrección rápida ya no está disponible porque los diagnósticos han cambiado."
 		},
+		"rscode/workbench/projects": {
+			"add": "Agregar proyecto",
+			"addCommand": "Agregar proyecto...",
+			"empty": "Ventana vacía",
+			"next": "Mostrar el proyecto siguiente",
+			"openElsewhere": "Esta carpeta ya está abierta en otra ventana.",
+			"previous": "Mostrar el proyecto anterior",
+			"title": "Proyectos",
+			"unavailable": "La carpeta del proyecto no está disponible."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importar desde VS Code (Stable o Insiders), Cursor o VSCodium...",
 			"copyFailed": "{0} No se pudo copiar desde {1}: {2}",
 			"done": "Se importó desde {0}: {1} configuraciones, {2} métodos abreviados de teclado, {3} archivos de fragmentos de código, {4} entradas de estado de la interfaz de usuario, {5} entradas abiertas recientemente; se están instalando {6} extensiones desde Open VSX o, si no están, desde la carpeta de extensiones de {0}.",
 			"import": "Importar",
+			"neverAsk": "No volver a preguntar",
 			"noSource": "No se encontraron datos de usuario de VS Code (Stable o Insiders), Cursor o VSCodium.",
 			"notInstalled": "Extensiones de {0} que no se instalaron:\n{1}",
 			"notNow": "Ahora no",
 			"nothing": "{0} no tiene nada que importar.",
-			"offer": "¿Importar la configuración, los métodos abreviados de teclado, los fragmentos de código y las extensiones desde VS Code (Stable o Insiders), Cursor o VSCodium?",
+			"offer": "¿Importar las carpetas abiertas, la configuración, los métodos abreviados de teclado y las extensiones desde {0}?",
+			"openProjects": "Carpetas abiertas, agregadas como proyectos",
 			"recentlyOpened": "Abiertos recientemente",
 			"selectContents": "Seleccione qué importar en el perfil actual",
 			"selectSource": "Seleccione el editor desde el que importar",
@@ -1077,16 +1113,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "La correction rapide n’est plus disponible, car les diagnostics ont changé."
 		},
+		"rscode/workbench/projects": {
+			"add": "Ajouter un projet",
+			"addCommand": "Ajouter un projet...",
+			"empty": "Fenêtre vide",
+			"next": "Afficher le projet suivant",
+			"openElsewhere": "Ce dossier est déjà ouvert dans une autre fenêtre.",
+			"previous": "Afficher le projet précédent",
+			"title": "Projets",
+			"unavailable": "Le dossier du projet n’est pas disponible."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importer depuis VS Code (Stable ou Insiders), Cursor ou VSCodium...",
 			"copyFailed": "{0} Échec de la copie depuis {1} : {2}",
 			"done": "Importé depuis {0} : {1} paramètres, {2} raccourcis clavier, {3} fichiers d’extraits, {4} entrées d’état de l’interface utilisateur, {5} entrées récemment ouvertes ; installation de {6} extensions depuis Open VSX, sinon depuis le dossier d’extensions de {0}.",
 			"import": "Importer",
+			"neverAsk": "Ne plus me demander",
 			"noSource": "Aucune donnée utilisateur de VS Code (Stable ou Insiders), Cursor ou VSCodium n’a été trouvée.",
 			"notInstalled": "Extensions de {0} qui n’ont pas été installées :\n{1}",
 			"notNow": "Pas maintenant",
 			"nothing": "{0} n’a rien à importer.",
-			"offer": "Importer les paramètres, les raccourcis clavier, les extraits et les extensions depuis VS Code (Stable ou Insiders), Cursor ou VSCodium ?",
+			"offer": "Importer les dossiers ouverts, les paramètres, les raccourcis clavier et les extensions depuis {0} ?",
+			"openProjects": "Dossiers ouverts, ajoutés en tant que projets",
 			"recentlyOpened": "Récemment ouverts",
 			"selectContents": "Sélectionnez ce qu’il faut importer dans le profil actuel",
 			"selectSource": "Sélectionnez l’éditeur depuis lequel importer",
@@ -1389,16 +1437,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "La correzione rapida non è più disponibile perché la diagnostica è cambiata."
 		},
+		"rscode/workbench/projects": {
+			"add": "Aggiungi progetto",
+			"addCommand": "Aggiungi progetto...",
+			"empty": "Finestra vuota",
+			"next": "Mostra progetto successivo",
+			"openElsewhere": "Questa cartella è già aperta in un'altra finestra.",
+			"previous": "Mostra progetto precedente",
+			"title": "Progetti",
+			"unavailable": "La cartella del progetto non è disponibile."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importa da VS Code (Stable o Insiders), Cursor o VSCodium...",
 			"copyFailed": "{0} La copia da {1} non è riuscita: {2}",
 			"done": "Importazione da {0} completata: {1} impostazioni, {2} tasti di scelta rapida, {3} file di frammenti, {4} voci di stato dell'interfaccia utente, {5} voci aperte di recente; installazione di {6} estensioni da Open VSX, altrimenti dalla cartella delle estensioni di {0}.",
 			"import": "Importa",
+			"neverAsk": "Non chiedere più",
 			"noSource": "Non sono stati trovati dati utente di VS Code (Stable o Insiders), Cursor o VSCodium.",
 			"notInstalled": "Estensioni di {0} che non sono state installate:\n{1}",
 			"notNow": "Non ora",
 			"nothing": "{0} non contiene nulla da importare.",
-			"offer": "Importare impostazioni, tasti di scelta rapida, frammenti ed estensioni da VS Code (Stable o Insiders), Cursor o VSCodium?",
+			"offer": "Importare cartelle aperte, impostazioni, tasti di scelta rapida ed estensioni da {0}?",
+			"openProjects": "Cartelle aperte, aggiunte come progetti",
 			"recentlyOpened": "Aperti di recente",
 			"selectContents": "Selezionare cosa importare nel profilo corrente",
 			"selectSource": "Selezionare l'editor da cui importare",
@@ -1701,16 +1761,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "診断が変更されたため、クイック フィックスは使用できなくなりました。"
 		},
+		"rscode/workbench/projects": {
+			"add": "プロジェクトの追加",
+			"addCommand": "プロジェクトの追加...",
+			"empty": "空のウィンドウ",
+			"next": "次のプロジェクトを表示",
+			"openElsewhere": "このフォルダーは既に別のウィンドウで開かれています。",
+			"previous": "前のプロジェクトを表示",
+			"title": "プロジェクト",
+			"unavailable": "プロジェクト フォルダーは利用できません。"
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "VS Code (Stable または Insiders)、Cursor、または VSCodium からインポート...",
 			"copyFailed": "{0} {1} からのコピーに失敗しました: {2}",
 			"done": "{0} からインポートしました: 設定 {1} 個、キーボード ショートカット {2} 個、スニペット ファイル {3} 個、UI 状態エントリ {4} 個、最近開いた項目 {5} 個。{6} 個の拡張機能を Open VSX から、ない場合は {0} の拡張機能フォルダーからインストールしています。",
 			"import": "インポート",
+			"neverAsk": "今後確認しない",
 			"noSource": "VS Code (Stable または Insiders)、Cursor、または VSCodium のユーザー データが見つかりませんでした。",
 			"notInstalled": "{0} の拡張機能のうち、インストールされなかったもの:\n{1}",
 			"notNow": "今はしない",
 			"nothing": "{0} にはインポートするものがありません。",
-			"offer": "VS Code (Stable または Insiders)、Cursor、または VSCodium から設定、キーボード ショートカット、スニペット、拡張機能をインポートしますか?",
+			"offer": "{0} から開いているフォルダー、設定、キーボード ショートカット、拡張機能をインポートしますか?",
+			"openProjects": "開いているフォルダー (プロジェクトとして追加)",
 			"recentlyOpened": "最近開いた項目",
 			"selectContents": "現在のプロファイルにインポートするものを選択",
 			"selectSource": "インポート元のエディターを選択",
@@ -2013,16 +2085,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "진단이 변경되어 빠른 수정을 더 이상 사용할 수 없습니다."
 		},
+		"rscode/workbench/projects": {
+			"add": "프로젝트 추가",
+			"addCommand": "프로젝트 추가...",
+			"empty": "빈 창",
+			"next": "다음 프로젝트 표시",
+			"openElsewhere": "이 폴더는 이미 다른 창에서 열려 있습니다.",
+			"previous": "이전 프로젝트 표시",
+			"title": "프로젝트",
+			"unavailable": "프로젝트 폴더를 사용할 수 없습니다."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "VS Code(Stable 또는 Insiders), Cursor 또는 VSCodium에서 가져오기...",
 			"copyFailed": "{0} {1}에서 복사하지 못했습니다. {2}",
 			"done": "{0}에서 가져옴: 설정 {1}개, 바로 가기 키 {2}개, 코드 조각 파일 {3}개, UI 상태 항목 {4}개, 최근에 연 항목 {5}개. 확장 {6}개를 Open VSX에서 설치하고, 없으면 {0}의 확장 폴더에서 설치하는 중입니다.",
 			"import": "가져오기",
+			"neverAsk": "다시 묻지 않음",
 			"noSource": "VS Code(Stable 또는 Insiders), Cursor 또는 VSCodium 사용자 데이터를 찾을 수 없습니다.",
 			"notInstalled": "{0}의 확장 중 설치되지 않은 확장:\n{1}",
 			"notNow": "나중에",
 			"nothing": "{0}에 가져올 항목이 없습니다.",
-			"offer": "VS Code(Stable 또는 Insiders), Cursor 또는 VSCodium에서 설정, 바로 가기 키, 코드 조각 및 확장을 가져오시겠습니까?",
+			"offer": "{0}에서 열린 폴더, 설정, 바로 가기 키 및 확장을 가져오시겠습니까?",
+			"openProjects": "프로젝트로 추가되는 열린 폴더",
 			"recentlyOpened": "최근에 연 항목",
 			"selectContents": "현재 프로필로 가져올 항목 선택",
 			"selectSource": "가져올 원본 편집기 선택",
@@ -2325,16 +2409,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "Szybka poprawka nie jest już dostępna, ponieważ zmieniły się dane diagnostyczne."
 		},
+		"rscode/workbench/projects": {
+			"add": "Dodaj projekt",
+			"addCommand": "Dodaj projekt...",
+			"empty": "Puste okno",
+			"next": "Pokaż następny projekt",
+			"openElsewhere": "Ten folder jest już otwarty w innym oknie.",
+			"previous": "Pokaż poprzedni projekt",
+			"title": "Projekty",
+			"unavailable": "Folder projektu jest niedostępny."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importuj z VS Code (wersji stabilnej lub Insiders), Cursor lub VSCodium...",
 			"copyFailed": "{0} Nie można skopiować go z {1}: {2}",
 			"done": "Zaimportowano z {0}: ustawienia: {1}, skróty klawiaturowe: {2}, pliki fragmentów kodu: {3}, wpisy stanu interfejsu użytkownika: {4}, ostatnio otwierane: {5}; trwa instalowanie rozszerzeń ({6}) z Open VSX lub, gdy ich tam nie ma, z folderu rozszerzeń {0}.",
 			"import": "Importuj",
+			"neverAsk": "Nie pytaj ponownie",
 			"noSource": "Nie znaleziono danych użytkownika VS Code (wersji stabilnej lub Insiders), Cursor ani VSCodium.",
 			"notInstalled": "Rozszerzenia z {0}, które nie zostały zainstalowane:\n{1}",
 			"notNow": "Nie teraz",
 			"nothing": "{0} nie ma nic do zaimportowania.",
-			"offer": "Czy zaimportować ustawienia, skróty klawiaturowe, fragmenty kodu i rozszerzenia z VS Code (wersji stabilnej lub Insiders), Cursor lub VSCodium?",
+			"offer": "Czy zaimportować otwarte foldery, ustawienia, skróty klawiaturowe i rozszerzenia z {0}?",
+			"openProjects": "Otwarte foldery, dodane jako projekty",
 			"recentlyOpened": "Ostatnio otwierane",
 			"selectContents": "Wybierz, co zaimportować do bieżącego profilu",
 			"selectSource": "Wybierz edytor, z którego chcesz importować",
@@ -2637,16 +2733,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "A correção rápida não está mais disponível porque os diagnósticos mudaram."
 		},
+		"rscode/workbench/projects": {
+			"add": "Adicionar projeto",
+			"addCommand": "Adicionar projeto...",
+			"empty": "Janela vazia",
+			"next": "Mostrar próximo projeto",
+			"openElsewhere": "Esta pasta já está aberta em outra janela.",
+			"previous": "Mostrar projeto anterior",
+			"title": "Projetos",
+			"unavailable": "A pasta do projeto não está disponível."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Importar do VS Code (Stable ou Insiders), Cursor ou VSCodium...",
 			"copyFailed": "{0} Falha ao copiá-la de {1}: {2}",
 			"done": "Importado do {0}: {1} configurações, {2} atalhos de teclado, {3} arquivos de snippets, {4} entradas de estado da interface do usuário, {5} entradas abertas recentemente; instalando {6} extensões do Open VSX ou, se não houver, da pasta de extensões do {0}.",
 			"import": "Importar",
+			"neverAsk": "Não perguntar novamente",
 			"noSource": "Nenhum dado de usuário do VS Code (Stable ou Insiders), Cursor ou VSCodium foi encontrado.",
 			"notInstalled": "Extensões do {0} que não foram instaladas:\n{1}",
 			"notNow": "Agora Não",
 			"nothing": "O {0} não tem nada para importar.",
-			"offer": "Importar configurações, atalhos de teclado, snippets e extensões do VS Code (Stable ou Insiders), Cursor ou VSCodium?",
+			"offer": "Importar pastas abertas, configurações, atalhos de teclado e extensões do {0}?",
+			"openProjects": "Pastas abertas, adicionadas como projetos",
 			"recentlyOpened": "Abertos Recentemente",
 			"selectContents": "Selecione o que importar para o perfil atual",
 			"selectSource": "Selecione o editor do qual importar",
@@ -2949,16 +3057,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "Быстрое исправление больше недоступно, поскольку диагностические данные изменились."
 		},
+		"rscode/workbench/projects": {
+			"add": "Добавить проект",
+			"addCommand": "Добавить проект...",
+			"empty": "Пустое окно",
+			"next": "Показать следующий проект",
+			"openElsewhere": "Эта папка уже открыта в другом окне.",
+			"previous": "Показать предыдущий проект",
+			"title": "Проекты",
+			"unavailable": "Папка проекта недоступна."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "Импортировать из VS Code (Stable или Insiders), Cursor или VSCodium...",
 			"copyFailed": "{0} Не удалось скопировать из {1}: {2}",
 			"done": "Импортировано из {0}: параметры: {1}, сочетания клавиш: {2}, файлы фрагментов кода: {3}, записи состояния пользовательского интерфейса: {4}, недавно открытые: {5}; устанавливаются расширения ({6}) из Open VSX, а при отсутствии там — из папки расширений {0}.",
 			"import": "Импортировать",
+			"neverAsk": "Больше не спрашивать",
 			"noSource": "Не найдены данные пользователя VS Code (Stable или Insiders), Cursor или VSCodium.",
 			"notInstalled": "Расширения из {0}, которые не были установлены:\n{1}",
 			"notNow": "Не сейчас",
 			"nothing": "В {0} нет ничего для импорта.",
-			"offer": "Импортировать параметры, сочетания клавиш, фрагменты кода и расширения из VS Code (Stable или Insiders), Cursor или VSCodium?",
+			"offer": "Импортировать открытые папки, параметры, сочетания клавиш и расширения из {0}?",
+			"openProjects": "Открытые папки, добавляемые как проекты",
 			"recentlyOpened": "Недавно открытые",
 			"selectContents": "Выберите, что импортировать в текущий профиль",
 			"selectSource": "Выберите редактор, из которого нужно импортировать",
@@ -3261,16 +3381,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "Tanılama değiştiği için hızlı düzeltme artık kullanılamıyor."
 		},
+		"rscode/workbench/projects": {
+			"add": "Proje Ekle",
+			"addCommand": "Proje Ekle...",
+			"empty": "Boş Pencere",
+			"next": "Sonraki Projeyi Göster",
+			"openElsewhere": "Bu klasör zaten başka bir pencerede açık.",
+			"previous": "Önceki Projeyi Göster",
+			"title": "Projeler",
+			"unavailable": "Proje klasörü kullanılamıyor."
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "VS Code (Stable veya Insiders), Cursor veya VSCodium'dan İçeri Aktar...",
 			"copyFailed": "{0} {1} konumundan kopyalanamadı: {2}",
 			"done": "{0} içinden aktarıldı: {1} ayar, {2} klavye kısayolu, {3} parçacık dosyası, {4} kullanıcı arabirimi durumu girdisi, {5} son açılan girdi; {6} uzantı Open VSX'ten, orada yoksa {0} uzantı klasöründen yükleniyor.",
 			"import": "İçeri Aktar",
+			"neverAsk": "Bir Daha Sorma",
 			"noSource": "VS Code (Stable veya Insiders), Cursor veya VSCodium kullanıcı verisi bulunamadı.",
 			"notInstalled": "{0} içindeki yüklenmeyen uzantılar:\n{1}",
 			"notNow": "Şimdi Değil",
 			"nothing": "{0} içinde içeri aktarılacak bir şey yok.",
-			"offer": "Ayarlar, klavye kısayolları, parçacıklar ve uzantılar VS Code (Stable veya Insiders), Cursor veya VSCodium'dan içeri aktarılsın mı?",
+			"offer": "Açık klasörler, ayarlar, klavye kısayolları ve uzantılar {0} içinden aktarılsın mı?",
+			"openProjects": "Proje Olarak Eklenen Açık Klasörler",
 			"recentlyOpened": "Son Açılanlar",
 			"selectContents": "Geçerli profile nelerin içeri aktarılacağını seçin",
 			"selectSource": "İçeri aktarılacak düzenleyiciyi seçin",
@@ -3573,16 +3705,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "由于诊断已更改，快速修复不再可用。"
 		},
+		"rscode/workbench/projects": {
+			"add": "添加项目",
+			"addCommand": "添加项目...",
+			"empty": "空窗口",
+			"next": "显示下一个项目",
+			"openElsewhere": "此文件夹已在另一个窗口中打开。",
+			"previous": "显示上一个项目",
+			"title": "项目",
+			"unavailable": "项目文件夹不可用。"
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "从 VS Code (Stable 或 Insiders)、Cursor 或 VSCodium 导入...",
 			"copyFailed": "{0} 从 {1} 复制失败: {2}",
 			"done": "已从 {0} 导入: {1} 项设置、{2} 个键盘快捷方式、{3} 个代码片段文件、{4} 个 UI 状态条目、{5} 个最近打开的条目；正在从 Open VSX 安装 {6} 个扩展，如果没有，则从 {0} 的扩展文件夹安装。",
 			"import": "导入",
+			"neverAsk": "不再询问",
 			"noSource": "找不到 VS Code (Stable 或 Insiders)、Cursor 或 VSCodium 用户数据。",
 			"notInstalled": "{0} 中未安装的扩展:\n{1}",
 			"notNow": "以后再说",
 			"nothing": "{0} 没有可导入的内容。",
-			"offer": "是否从 VS Code (Stable 或 Insiders)、Cursor 或 VSCodium 导入设置、键盘快捷方式、代码片段和扩展?",
+			"offer": "是否从 {0} 导入打开的文件夹、设置、键盘快捷方式和扩展?",
+			"openProjects": "打开的文件夹(添加为项目)",
 			"recentlyOpened": "最近打开",
 			"selectContents": "选择要导入到当前配置文件的内容",
 			"selectSource": "选择要从中导入的编辑器",
@@ -3885,16 +4029,28 @@
 		"rscode/workbench/problems": {
 			"quickFixStale": "由於診斷已變更，快速修正已無法使用。"
 		},
+		"rscode/workbench/projects": {
+			"add": "新增專案",
+			"addCommand": "新增專案...",
+			"empty": "空視窗",
+			"next": "顯示下一個專案",
+			"openElsewhere": "此資料夾已在另一個視窗中開啟。",
+			"previous": "顯示上一個專案",
+			"title": "專案",
+			"unavailable": "無法使用專案資料夾。"
+		},
 		"rscode/workbench/settingsImport": {
 			"command": "從 VS Code (Stable 或 Insiders)、Cursor 或 VSCodium 匯入...",
 			"copyFailed": "{0} 從 {1} 複製失敗: {2}",
 			"done": "已從 {0} 匯入: {1} 項設定、{2} 個鍵盤快速鍵、{3} 個程式碼片段檔案、{4} 個 UI 狀態項目、{5} 個最近開啟的項目；正在從 Open VSX 安裝 {6} 個延伸模組，若沒有，則從 {0} 的延伸模組資料夾安裝。",
 			"import": "匯入",
+			"neverAsk": "不要再詢問",
 			"noSource": "找不到 VS Code (Stable 或 Insiders)、Cursor 或 VSCodium 使用者資料。",
 			"notInstalled": "{0} 中未安裝的延伸模組:\n{1}",
 			"notNow": "暫時不要",
 			"nothing": "{0} 沒有可匯入的內容。",
-			"offer": "要從 VS Code (Stable 或 Insiders)、Cursor 或 VSCodium 匯入設定、鍵盤快速鍵、程式碼片段和延伸模組嗎?",
+			"offer": "要從 {0} 匯入開啟的資料夾、設定、鍵盤快速鍵和延伸模組嗎?",
+			"openProjects": "開啟的資料夾 (新增為專案)",
 			"recentlyOpened": "最近開啟的",
 			"selectContents": "選取要匯入目前設定檔的內容",
 			"selectSource": "選取要從中匯入的編輯器",

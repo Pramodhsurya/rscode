@@ -27,6 +27,9 @@ pub struct WindowState {
     pub folder: Option<Uri>,
     pub backup_path: Option<PathBuf>,
     pub ui: Option<UiState>,
+    /// The projects of a window with more than one (workbench/projects.rs), the shown one at `active_project` too.
+    pub projects: Vec<WindowState>,
+    pub active_project: usize,
 }
 
 impl WindowState {
@@ -37,6 +40,7 @@ impl WindowState {
             folder: workspace.filter(|workspace| workspace.file.is_none()).map(|workspace| workspace.folders[0].uri().clone()),
             backup_path,
             ui,
+            ..WindowState::default()
         }
     }
 }
@@ -185,7 +189,16 @@ pub fn to_restore(setting: &str, last_active: Option<WindowState>, opened: Vec<W
             false => folder,
         });
         // Only a `file` folder is checked on disk.
-        let has_workspace = window.workspace.as_ref().is_some_and(|file| file.is_file()) || window.folder.as_ref().is_some_and(|folder| folder.scheme != "file" || Path::new(&folder.fs_path()).is_dir());
+        let on_disk = |window: &WindowState| window.workspace.as_ref().is_some_and(|file| file.is_file()) || window.folder.as_ref().is_some_and(|folder| folder.scheme != "file" || Path::new(&folder.fs_path()).is_dir());
+        // The shown project's folder is gone: the window opens on another of its projects.
+        if !on_disk(&window)
+            && (window.workspace.is_some() || window.folder.is_some())
+            && let Some(index) = window.projects.iter().position(on_disk)
+        {
+            let project = window.projects[index].clone();
+            window = WindowState { workspace: project.workspace, folder: project.folder, backup_path: project.backup_path, active_project: index, ..window };
+        }
+        let has_workspace = on_disk(&window);
         let empty_with_backups = window.backup_path.is_some() && setting != "folders";
         if !has_workspace && !empty_with_backups {
             continue;
@@ -253,7 +266,9 @@ fn parse(window: &Value) -> WindowState {
     };
     // `restoreWindowState`: `URI.parse` of the folder, any scheme.
     let folder = window["folder"].as_str().and_then(|uri| Uri::parse(uri).ok());
-    WindowState { workspace: path(&window["workspaceIdentifier"]["configURIPath"]), folder, backup_path: window["backupPath"].as_str().map(PathBuf::from), ui }
+    let projects = window["projects"].as_array().into_iter().flatten().map(parse).collect();
+    let active_project = window["activeProject"].as_u64().unwrap_or(0) as usize;
+    WindowState { workspace: path(&window["workspaceIdentifier"]["configURIPath"]), folder, backup_path: window["backupPath"].as_str().map(PathBuf::from), ui, projects, active_project }
 }
 
 fn serialize(window: &WindowState) -> Value {
@@ -274,6 +289,10 @@ fn serialize(window: &WindowState) -> Value {
         if ui.minimized {
             state["uiState"]["minimized"] = json!(true);
         }
+    }
+    if !window.projects.is_empty() {
+        state["projects"] = window.projects.iter().map(serialize).collect();
+        state["activeProject"] = json!(window.active_project);
     }
     state
 }

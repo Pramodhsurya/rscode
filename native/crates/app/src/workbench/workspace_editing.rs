@@ -474,7 +474,7 @@ impl Workbench {
         let this = window.window_handle().window_id();
         let open_elsewhere = cx.windows().into_iter().filter(|handle| handle.window_id() != this).filter_map(|handle| handle.downcast::<Workbench>()).any(|handle| {
             handle.read(cx).is_ok_and(|workbench| workbench.workspace().and_then(|workspace| workspace.file.as_deref()).is_some_and(|file| same_path(file, path)))
-        });
+        }) || super::projects::hidden_on(path, cx).is_some();
         if open_elsewhere {
             let name = path.file_name().unwrap_or_default().to_string_lossy();
             let detail = &crate::nls::localize_key(Some("vs/workbench/services/workspaces/electron-browser/workspaceEditingService#workspaceOpenedDetail"), "The workspace is already opened in another window. Please close that window first and then try again.");
