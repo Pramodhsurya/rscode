@@ -568,7 +568,9 @@ impl Workbench {
         let dragging = grid.dragged_sash().is_some();
         if self.is_part_visible(Part::SideBar) {
             let bottom_gap = if compact { 0. } else { super::layout::CARD_MARGIN };
-            self.layout_view_panes(parts.iter().find(|(part, _)| *part == Part::SideBar).map_or(height, |(_, [_, _, _, h])| *h) - bottom_gap, cx);
+            let side_bar_height = parts.iter().find(|(part, _)| *part == Part::SideBar).map_or(height, |(_, [_, _, _, h])| *h) - bottom_gap;
+            self.projects_height = self.projects_section_height(side_bar_height, window, cx);
+            self.layout_view_panes(side_bar_height - self.projects_height, cx);
         }
         self.sync_tree_views(cx);
         let mut section = div().relative().h(px(height)).flex_none();

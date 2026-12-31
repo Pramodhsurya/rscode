@@ -1,5 +1,70 @@
 # Benchmark
 
+## Projects branch against VSCodium with Projects
+
+December 30, 2026, on an Apple M1 Pro with 32 GiB of RAM and macOS 27.2, on AC power. The optimized arm64 build of the branch that shows several projects in one window (`app/src/workbench/projects.rs`) and VSCodium 1.143.18751 with the same feature. Measured before the last layout fix of the branch, which gives the side bar views the height the project list leaves. Separate profiles, AI features disabled, a warm file cache, the two apps in alternating order. The one-minute load was 6 to 21: other apps were open. Do not compare the seconds with the section below, which ran on another machine; compare the ratios.
+
+Everyday operations, timed inside the extension host by one test extension in both apps, medians of five sessions with eight small projects:
+
+| Operation | VSCodium | RSCode |
+|---|---|---|
+| Start until extensions run | 2.23 s | 1.57 s |
+| Open the first small file | 54 ms | 194 ms |
+| Open a 5,900-line TypeScript file | 343 ms | 185 ms |
+| List all files | 65 ms | 50 ms |
+| Type one character in the large file | 3.1 ms | 4.8 ms |
+| Save it | 16 ms | 14 ms |
+| Change the editor tab | 39 ms | 6 ms |
+| Open a terminal and run a command | 476 ms | 121 ms |
+| First TypeScript suggestions | 127 ms | 126 ms |
+| TypeScript suggestions again | 48 ms | 61 ms |
+| Outline of the large file | 38 ms | 16 ms |
+| Open a project for the first time (35 samples) | 1,155 ms | 442 ms |
+| Switch to an open project (80 samples) | 20 ms | 11 ms |
+| Memory, one project | 713 MiB | 162 MiB |
+| Memory, eight projects | 3,769 MiB | 1,348 MiB |
+| Quit | 837 ms | 155 ms |
+
+A switch is timed until the project's extension host gets an answer from the window, not until the frame is on the screen. VSCodium's starts with a click on the row, RSCode's with the command.
+
+`port/tools/perf/bench` with the VS Code 1.151.0 checkout open, six runs, four of them for 90 seconds:
+
+```tsv
+app	metric	median	samples
+rscode	extension_s	1.65	1.72 1.64 1.66 1.67 1.31 1.39
+rscode	window_s	0.965	1.03 0.95 0.98 1.09 0.92 0.81
+rscode	ready_s	3.945	4.24 3.67 4.24 4.22 3.62 3.62
+rscode	cpu_s	6.165	6.28 6.00 6.32 6.23 6.10 5.93
+rscode	idle_pct	0.4	0.4 0.4 0.4 0.4
+rscode	quit_s	0.35	0.31 0.38 0.32 0.38
+rscode	peak_footprint_mib	196	196 199 195 196
+rscode	peak_rss_mib	343	343 345 341 343
+rscode	process_peaks_footprint_mib	323	322 327 324 322
+rscode	process_peaks_rss_mib	585.5	586 585 600 576
+rscode	footprint_mib	173.5	173 176 174 172
+rscode	rss_mib	326	327 326 325 326
+rscode	pressure_level	1	1 1 1 1
+rscode	compressor_mib	5029.5	5096 5078 4981 4938
+rscode	swap_mib	15026	15054 15046 15006 14734
+rscode	load	7.95	11.0 7.4 7.7 10.7 6.3 8.2
+vscodium	extension_s	2.15	2.18 2.14 2.17 2.16 1.97 1.89
+vscodium	window_s	0.89	0.81 0.93 0.90 0.83 0.93 0.88
+vscodium	ready_s	4.72	4.69 4.72 4.72 4.55 4.73 4.72
+vscodium	cpu_s	9.15	9.51 9.01 9.17 9.13 9.18 9.05
+vscodium	idle_pct	0.5	0.5 0.5 0.5 0.5
+vscodium	quit_s	0.49	0.48 0.50 0.57 0.44
+vscodium	peak_footprint_mib	829	798 871 838 820
+vscodium	peak_rss_mib	1529	1525 1556 1527 1531
+vscodium	process_peaks_footprint_mib	1058.5	1046 1083 1063 1054
+vscodium	process_peaks_rss_mib	1827	1810 1848 1826 1828
+vscodium	footprint_mib	409.5	412 410 408 409
+vscodium	rss_mib	1301.5	1302 1301 1307 1296
+vscodium	pressure_level	1	1 1 1 1
+vscodium	compressor_mib	5014.5	5108 5057 4972 4967
+vscodium	swap_mib	14954	15094 15030 14878 14854
+vscodium	load	7.95	17.3 8.0 6.3 8.5 7.1 7.9
+```
+
 ## RSCode 1.151.0.6
 
 Median of six measured runs per editor after one warm-up, on December 26, 2026, using an Apple M1 Max Mac Studio with 32 GiB of RAM and macOS 27.3. The arm64 build of the release workflow from `01d0bc7c371`, ad-hoc signed for the test, VS Code 1.151.1, Zed 1.33.0, Winc 0.3.1030 and Wu 1.8.1 opened the VS Code 1.151.0 checkout in a random order per round with separate profiles, AI features disabled and a warm file cache. `port/tools/perf/bench` measured each process tree for 90 seconds. One-minute load ranged from 5.5 to 219.3 under concurrent background activity on the host. Peak memory pressure level was 1.

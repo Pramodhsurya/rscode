@@ -11,6 +11,7 @@ use crate::host_sync::HostSync;
 use crate::languages::Languages;
 use crate::theme::load_theme;
 use crate::workbench::Workbench;
+use crate::workbench::projects::ONE_PROJECT_HEIGHT as PROJECTS_HEIGHT;
 
 pub(in crate::workbench) struct Stores {
     pub(in crate::workbench) profile: Arc<Mutex<Storage>>,
@@ -168,7 +169,7 @@ fn explorer_pane_headers_toggle_with_the_mouse_and_keys_and_their_state_is_resto
     };
     let (_, window_cx) = open(Some(dir.clone()), &stores, cx);
     // The folder's header is the first pane, under the 35pt title bar, the card's border and the 32pt view title.
-    window_cx.simulate_click(point(px(150.), px(35. + 1. + 32. + 14.)), Modifiers::none());
+    window_cx.simulate_click(point(px(150.), px(35. + 1. + PROJECTS_HEIGHT + 32. + 14.)), Modifiers::none());
     assert!(collapsed(&stores, "workbench.explorer.fileView"));
     window_cx.simulate_keystrokes("down right");
     assert!(!collapsed(&stores, "outline"));
@@ -185,7 +186,7 @@ fn explorer_pane_headers_toggle_with_the_mouse_and_keys_and_their_state_is_resto
     window_cx.update(|window, _| window.remove_window());
 
     let (_, window_cx) = open(Some(dir.clone()), &stores, cx);
-    window_cx.simulate_click(point(px(150.), px(35. + 1. + 32. + 14.)), Modifiers::none());
+    window_cx.simulate_click(point(px(150.), px(35. + 1. + PROJECTS_HEIGHT + 32. + 14.)), Modifiers::none());
     assert!(!collapsed(&stores, "workbench.explorer.fileView"));
     assert!(collapsed(&stores, "outline"));
     std::fs::remove_dir_all(&dir).unwrap();

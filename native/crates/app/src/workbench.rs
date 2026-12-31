@@ -546,6 +546,8 @@ pub struct Workbench {
     pub editor_focus: FocusHandle,
     /// Another project of the window is shown (projects.rs).
     parked: bool,
+    /// The height of the Projects section over the side bar's view in this frame.
+    projects_height: f32,
     /// multiDiffEditorFileList.ts: the multi diff editor's changed files list.
     multi_diff_file_list_focus: FocusHandle,
     /// multiEditorTabsControl.ts: the active group's active tab, the only tab with `tabIndex = 0`.
@@ -1039,6 +1041,7 @@ impl Workbench {
             file_system_providers: HashMap::new(),
             editor_focus: cx.focus_handle().tab_stop(true),
             parked: false,
+            projects_height: 0.,
             multi_diff_file_list_focus: cx.focus_handle(),
             editor_tab_focus: cx.focus_handle().tab_stop(true),
             unicode_banner_focus: cx.focus_handle(),

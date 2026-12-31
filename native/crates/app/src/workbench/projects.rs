@@ -290,6 +290,10 @@ pub(super) fn palette_items() -> [PaletteItem; 3] {
     .map(|(id, title)| PaletteItem { id: format!("{COMMAND_PREFIX}{id}"), title, category: Some(category.clone()), description: None, when: None, precondition: None, source: None })
 }
 
+/// The section's height in a window with one project, for tests that click below it.
+#[cfg(test)]
+pub(super) const ONE_PROJECT_HEIGHT: f32 = HEADING_HEIGHT + ROW_HEIGHT;
+
 impl Workbench {
     pub(super) fn register_project_commands(&mut self) {
         self.commands.register("workbench.action.projects.addProject", |workbench, args, window, cx| {
@@ -429,6 +433,12 @@ impl Workbench {
         self.shared_storage.lock().unwrap().get(COLLAPSED_KEY) == Some("true")
     }
 
+    /// The height of `projects_section` in a side bar of `side_bar_height`: at most a third of it.
+    pub(super) fn projects_section_height(&self, side_bar_height: f32, window: &Window, cx: &App) -> f32 {
+        let rows = if self.projects_collapsed() { 0 } else { self.project_rows(window, cx).len() };
+        (HEADING_HEIGHT + rows as f32 * ROW_HEIGHT).min((side_bar_height / 3.).max(HEADING_HEIGHT))
+    }
+
     /// The list over the side bar's view: a heading that collapses it with a button that adds a project, and a row for
     /// each project. It takes at most a third of the side bar and scrolls then.
     pub(super) fn projects_section(&self, window: &Window, cx: &mut Context<Self>) -> Div {
@@ -480,9 +490,8 @@ impl Workbench {
             .child(self.hover_target("projects-add-hover", HoverContent::Text(add), HoverOptions::action_item()))
             .on_click(cx.listener(|workbench, _: &ClickEvent, window, cx| _ = workbench.execute_command("workbench.action.projects.addProject", vec![], window, cx)));
         let heading = div().h(px(HEADING_HEIGHT)).flex_none().px(px(6.)).flex().items_center().text_color(foreground).child(toggle).child(add);
-        let height = window.viewport_size().height / 3.;
         let list = div().id("projects-rows").role(Role::ListBox).aria_label(title).min_h_0().overflow_y_scroll().children(rows.into_iter().enumerate().map(|(index, row)| self.project_row(index, row, cx)));
-        div().flex_none().max_h(height).min_h_0().flex().flex_col().overflow_hidden().child(heading).when(!collapsed, |section| section.child(list))
+        div().flex_none().h(px(self.projects_height)).flex().flex_col().overflow_hidden().child(heading).when(!collapsed, |section| section.child(list))
     }
 
     fn project_row(&self, index: usize, row: ProjectRow, cx: &mut Context<Self>) -> gpui::Stateful<Div> {

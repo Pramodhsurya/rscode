@@ -20,6 +20,7 @@ use crate::workbench::Workbench;
 use crate::workbench::input_box_view::InputId;
 use crate::workbench::layout::Part;
 use crate::workbench::search_view::{MessagePart, RowKey, SearchField, SideBarView, keep_before_ellipsis};
+use crate::workbench::projects::ONE_PROJECT_HEIGHT as PROJECTS_HEIGHT;
 
 fn search<'a>(name: &str, cx: &'a mut TestAppContext) -> (PathBuf, gpui::Entity<Workbench>, &'a mut VisualTestContext) {
     let app_root = Path::new(env!("VSCODE_SRC")).to_path_buf();
@@ -693,7 +694,7 @@ fn a_right_click_on_a_hovered_row_opens_the_menu_without_selecting_it(cx: &mut T
     let (dir, workbench, cx) = search("search-right-click", cx);
     run(&workbench, "workbench.action.findInFiles", vec![json!({ "query": "alpha", "triggerSearch": true })], cx);
     // The row under the mouse shows its actions in place of its badge; this redraw used to panic in paint.
-    let row = point(px(150.), px(175.));
+    let row = point(px(150.), px(175. + PROJECTS_HEIGHT));
     cx.simulate_mouse_move(row, None, Modifiers::none());
     cx.simulate_mouse_down(row, MouseButton::Right, Modifiers::none());
     cx.simulate_mouse_up(row, MouseButton::Right, Modifiers::none());
