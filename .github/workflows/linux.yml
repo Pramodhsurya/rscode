@@ -3,6 +3,12 @@ name: Linux
 # Builds the Linux x64 and arm64 packages (port/tools/linux/package-linux) as README.md "Build" does on macOS, and uploads them.
 # Run by hand only; publishing a release stays a manual step (port/notes.md "Update feed").
 on:
+  # projects-packages.yml calls it.
+  workflow_call:
+    inputs:
+      prerelease:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       prerelease:
